@@ -1,0 +1,206 @@
+:root {
+  --bg: #c5e1f7;
+  --clay: #fffaf2;
+  --ink: #33284f;
+  --soft-ink: #544a75;
+  --red: #cf3b3b;
+  --grape: #7a55c7;
+  --lilac: #d8c4f6;
+  --butter: #ffdf94;
+  --shade: rgb(58 79 134 / .3);
+  --dent: rgb(72 56 130 / .2);
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0 auto;
+  max-width: 1000px;
+  padding: 24px 16px 40px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 17px/1.45 ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, sans-serif;
+}
+
+h1, h2, p { margin: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The letters are drawn as thick rounded lines, so they look the same whatever fonts the device has. */
+.clay-title { display: flex; flex-wrap: wrap; gap: 0 14px; margin-left: -4px; }
+.clay-title svg { height: min(23.5vw - 8px, 84px); overflow: visible; }
+.clay-title g {
+  fill: none;
+  stroke: #ff9233;
+  stroke-width: 16;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: url(#clay);
+}
+
+h2 { font-size: 1.35rem; font-weight: 800; }
+header { margin: 0 4px 28px; }
+
+/* Clay, lit from the top left: drop shadow outside, dark bottom-right and light top-left edges inside. */
+.clay {
+  background: var(--clay);
+  border-radius: 30px;
+  box-shadow:
+    8px 10px 22px var(--shade),
+    inset -8px -8px 14px var(--dent),
+    inset 8px 8px 14px rgb(255 255 255 / .75);
+}
+
+.title-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 4px 16px;
+}
+
+.buttons { display: flex; gap: 12px; }
+
+#week { display: grid; gap: 18px; }
+
+.day { display: flex; align-items: center; gap: 14px; padding: 16px; transition: transform .3s var(--spring); }
+.day.cooking { background: var(--lilac); }
+
+.picture {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--butter);
+  font-size: 2.2rem;
+  box-shadow: 4px 5px 10px var(--shade), inset -5px -5px 8px var(--dent), inset 5px 5px 8px rgb(255 255 255 / .6);
+}
+.picture img { width: 100%; height: 100%; object-fit: cover; }
+
+.pick { flex: 1; min-width: 0; }
+.day-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 6px 6px; }
+label { font-weight: 800; }
+.stars {
+  font-size: 1.1rem;
+  line-height: 1;
+  white-space: nowrap;
+  /* Thin amber edge, then a warm glow, so yellow stands out on lilac. */
+  filter: saturate(1.5) brightness(1.12) drop-shadow(0 0 .7px #a85b00) drop-shadow(0 0 5px #ffe45c);
+}
+
+select {
+  appearance: none;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 38px 8px 16px;
+  border: 0;
+  border-radius: 18px;
+  color: var(--ink);
+  font: inherit;
+  text-overflow: ellipsis;
+  background: #fffefb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2333284f' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 15px center / 12px;
+  box-shadow: inset 4px 4px 8px var(--dent), inset -3px -3px 5px #fff;
+}
+
+.button {
+  min-height: 48px;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--butter);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 5px 7px 14px var(--shade), inset -5px -5px 9px var(--dent), inset 5px 5px 9px rgb(255 255 255 / .6);
+  transition: transform .35s var(--spring), box-shadow .15s ease-out;
+}
+.button:active {
+  transform: scale(.93);
+  box-shadow: 2px 2px 5px var(--shade), inset 5px 5px 9px var(--dent);
+}
+.button.red { background: var(--red); }
+.button.purple { background: var(--grape); }
+.button.red, .button.purple {
+  color: #fff;
+  box-shadow: 5px 7px 14px var(--shade), inset -5px -5px 9px rgb(30 5 50 / .32), inset 5px 5px 9px rgb(255 255 255 / .25);
+}
+.button.red:active, .button.purple:active { box-shadow: 2px 2px 5px var(--shade), inset 5px 5px 9px rgb(30 5 50 / .4); }
+.button.small { min-height: 44px; padding: 6px 15px; font-size: .95rem; white-space: nowrap; }
+.button:disabled { opacity: .5; cursor: default; transform: none; }
+
+:focus-visible { outline: 3px solid var(--grape); outline-offset: 3px; }
+
+.list-card { margin-top: 30px; padding: 24px 22px; }
+#empty { margin-top: 8px; color: var(--soft-ink); }
+#list { margin: 12px 0 0; padding: 0; list-style: none; }
+#list li { padding: 8px 2px; border-bottom: 2px dotted var(--dent); }
+#list li:last-child { border: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 20px; }
+.actions .button { flex: 1 1 150px; padding-inline: 12px; }
+#status { min-height: 1.5em; margin-top: 14px; text-align: center; font-weight: 700; }
+
+dialog {
+  width: min(900px, calc(100% - 24px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 34px;
+  background: var(--bg);
+  color: inherit;
+  box-shadow: 0 20px 50px rgb(40 40 85 / .45);
+}
+dialog::backdrop { background: rgb(40 40 85 / .55); }
+dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
+html { scrollbar-gutter: stable; }
+html:has(dialog[open]) { overflow: hidden; }
+.dialog-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px;
+}
+#recipe-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  gap: 20px;
+  padding: 6px 18px 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #8fa9cf transparent;
+}
+.recipe { display: grid; grid-template-columns: auto 1fr; align-content: start; align-items: center; gap: 14px; padding: 18px; }
+.recipe h3 { margin: 0 0 4px; font-size: 1.1rem; font-weight: 800; line-height: 1.2; }
+.recipe ul { grid-column: 1 / -1; margin: 0; padding: 0 6px 4px 24px; }
+.recipe li::marker { color: var(--grape); }
+
+footer { margin: 32px 4px 0; color: var(--soft-ink); font-size: .9rem; }
+summary { padding: 10px 0; cursor: pointer; }
+footer ul { margin: 0; padding-left: 20px; }
+footer li { overflow-wrap: anywhere; }
+footer a { color: inherit; }
+
+/* Leaves room for long recipe names. 16px is the smallest text iPhones don't zoom into. */
+@media (max-width: 480px) {
+  .day { gap: 10px; padding: 14px; }
+  .picture { width: 72px; height: 72px; border-radius: 20px; }
+  select { padding: 8px 28px 8px 12px; background-position: right 11px center; font-size: 16px; }
+}
+@media (min-width: 800px) {
+  #planner { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: start; }
+  .list-card { position: sticky; top: 24px; margin-top: 60px; }
+}
+@media (hover: hover) {
+  .day:hover { transform: translateY(-3px) scale(1.01); }
+  .button:hover:not(:active, :disabled) { transform: translateY(-2px) scale(1.03); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .day, .button { transition: none; }
+  .day:hover, .button:hover:not(:active, :disabled) { transform: none; }
+}
