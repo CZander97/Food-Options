@@ -18,6 +18,7 @@ let deck = [];
 let unselected = new Set(); // Food types turned off in the filter.
 let likes = load(SAVED, []);
 let photos = load(PHOTOS, {});
+for (const place of likes) place.photo ??= photos[place.id];
 let searches = 0;
 
 function load(key, empty) {
@@ -247,6 +248,11 @@ function isPhoto(url) {
 function photoArrived(place) {
   const card = [...$("deck").querySelectorAll(".place:not(.gone)")].find((c) => c.place === place);
   if (card) showPhoto(card, place);
+  // Liked before its photo was found.
+  if (likes.includes(place)) {
+    save(SAVED, likes);
+    showLikes();
+  }
 }
 
 function showDeck() {
@@ -295,13 +301,13 @@ function showPhoto(card, place) {
   const photo = place.photo || examplePhoto(place);
   if (card.querySelector(".screen img")?.src === photo.url) return;
   const img = new Image();
-  const credit = card.querySelector(".credit");
   img.alt = "";
   img.draggable = false;
+  if (card.matches("li")) img.loading = "lazy";
   img.referrerPolicy = "no-referrer";
   img.onerror = () => {
+    if (!img.isConnected) return; // Another place has taken its spot.
     img.remove();
-    credit.textContent = "";
     if (place.photo !== photo) return;
     place.photo = null;
     delete photos[place.id];
@@ -311,8 +317,27 @@ function showPhoto(card, place) {
   img.src = photo.url;
   card.querySelector(".screen img")?.remove();
   card.querySelector(".screen").append(img);
-  credit.textContent = photo.credit;
-  credit.href = photo.link;
+}
+
+// Most of the free photos may only be used with a credit. Lists one for every photo in the likes and the swiper.
+function showCredits() {
+  const credits = new Map();
+  for (const place of [...likes, ...pool]) {
+    const { credit, link } = place.photo || examplePhoto(place);
+    credits.set(link, place.photo ? `${place.name}: ${credit}` : credit);
+  }
+  $("photo-credits").replaceChildren(
+    ...[...credits].map(([link, credit]) => {
+      const source = document.createElement("a");
+      source.href = link;
+      source.target = "_blank";
+      source.rel = "noopener";
+      source.textContent = credit;
+      const item = document.createElement("li");
+      item.append(source);
+      return item;
+    })
+  );
 }
 
 function drag(down) {
@@ -399,6 +424,7 @@ function applyFilter() {
 
 function showLikes() {
   $("likes").hidden = $("likes-link").hidden = !likes.length;
+  $("spin").hidden = likes.length < 2;
   $("likes-link").textContent = `♥ ${likes.length}`;
   $("likes-link").setAttribute("aria-label", `See your likes: ${likes.length}`);
   $("likes-list").replaceChildren(
@@ -408,13 +434,99 @@ function showLikes() {
       link.target = "_blank";
       link.rel = "noopener";
       link.textContent = `${place.emoji} ${place.name}`;
+      const screen = document.createElement("div");
+      screen.className = "screen";
+      const words = document.createElement("div");
+      words.append(link, place.kind);
       const item = document.createElement("li");
-      item.append(link, ` ${place.kind}`);
+      item.append(screen, words);
+      showPhoto(item, place);
       return item;
     })
   );
 }
 
+const SLICE_COLORS = [["#f2b632", "#16110f"], ["#c8321f", "#fff6df"], ["#0a7588", "#fff6df"], ["#f6e7c4", "#16110f"]];
+let onWheel = []; // Respins take places off the wheel. They stay in the likes.
+let picked = null; // Nothing while the wheel is turning.
+
+function drawWheel() {
+  const count = onWheel.length;
+  const tallest = 260 / count;
+  const make = (tag, attributes) => {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attributes)) el.setAttribute(key, value);
+    return el;
+  };
+  const edge = (i) => {
+    const angle = (i / count) * 2 * Math.PI;
+    return `${98 * Math.sin(angle)} ${-98 * Math.cos(angle)}`;
+  };
+  $("wheel").replaceChildren(
+    ...onWheel.flatMap(({ name }, i) => {
+      // The last slice also touches the first one, so it can't have the same color.
+      const [fill, ink] = SLICE_COLORS[i && i === count - 1 && i % 4 === 0 ? 1 : i % 4];
+      const slice = count === 1 ? make("circle", { r: 98, fill }) : make("path", { d: `M0 0L${edge(i)}A98 98 0 0 1 ${edge(i + 1)}Z`, fill });
+      // Short names are bigger. Names that would get too small to read are cut off instead.
+      const size = Math.max(Math.min(7, tallest), Math.min(11, tallest, 70 / (name.length * 0.6)));
+      const longest = Math.floor(70 / (size * 0.55));
+      const label = make("text", { x: 93, dy: ".35em", "font-size": size, fill: ink, transform: `rotate(${((i + 0.5) * 360) / count - 90})` });
+      label.textContent = name.length > longest ? name.slice(0, longest - 1).trim() + "…" : name;
+      return [slice, label];
+    })
+  );
+}
+
+function stopWheel() {
+  for (const turning of $("wheel").getAnimations()) turning.cancel();
+}
+
+async function spin() {
+  stopWheel();
+  picked = null;
+  drawWheel();
+  $("picked").textContent = "Spinning…";
+  $("spinner").classList.remove("done");
+  $("respin").setAttribute("aria-disabled", true);
+  const winner = Math.floor(Math.random() * onWheel.length);
+  const end = 5 * 360 + wheelStop(onWheel.length, winner, 0.15 + Math.random() * 0.7);
+  showPhoto($("spinner"), onWheel[winner]); // Hidden until the wheel stops, so it has time to load.
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const turning = $("wheel").animate([{ transform: "rotate(0deg)" }, { transform: `rotate(${end}deg)` }], {
+    duration: still ? 1 : 4500,
+    easing: "cubic-bezier(.12, .7, .1, 1)",
+    fill: "forwards",
+  });
+  try {
+    await turning.finished;
+  } catch {
+    return; // Closed before it stopped.
+  }
+  picked = onWheel[winner];
+  const name = document.createElement("strong");
+  name.textContent = picked.name;
+  $("picked").replaceChildren(name, ` ${picked.kind}`);
+  $("picked-link").href = mapsLink(picked);
+  $("spinner").classList.add("done");
+  $("respin").textContent = onWheel.length > 1 ? "Respin" : "Start over";
+  $("respin").removeAttribute("aria-disabled");
+}
+
+$("spin").addEventListener("click", () => {
+  onWheel = [...likes];
+  $("respin").textContent = "Respin";
+  $("spinner").showModal();
+  spin();
+});
+$("respin").addEventListener("click", () => {
+  if (!picked) return;
+  onWheel = onWheel.length > 1 ? onWheel.filter((place) => place !== picked) : [...likes];
+  spin();
+});
+$("spinner-close").addEventListener("click", () => $("spinner").close());
+$("spinner").addEventListener("close", stopWheel);
+
+$("credits").addEventListener("toggle", showCredits);
 $("find").addEventListener("click", () => find());
 $("zip-form").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -430,7 +542,7 @@ $("filter-all").addEventListener("click", () => {
 $("like").addEventListener("click", () => swipe(true));
 $("nope").addEventListener("click", () => swipe(false));
 document.addEventListener("keydown", (e) => {
-  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.altKey || e.ctrlKey || e.metaKey || $("spinner").open) return;
   if (e.key === "ArrowRight") swipe(true);
   if (e.key === "ArrowLeft") swipe(false);
 });

@@ -1,7 +1,17 @@
 // Run with: node test.js
 const assert = require("node:assert");
-const { parseCSV, slug, toRecipes, shoppingList, section, bySection, averageStars, milesBetween, toPlaces, overturePlaces, samePlace, foodTypes, FOOD_TYPES, examplePhoto, mapsLink, photoCandidates } = require("./logic.js");
+const { parseCSV, slug, toRecipes, shoppingList, section, bySection, averageStars, milesBetween, toPlaces, overturePlaces, samePlace, foodTypes, FOOD_TYPES, examplePhoto, mapsLink, photoCandidates, wheelStop } = require("./logic.js");
 const { tileId, decodeTile, tilesAround } = require("./overture.js");
+
+// Whatever slice wins, the wheel stops with that slice under the pointer at the top.
+for (const count of [1, 2, 3, 5, 22, 60]) {
+  for (let winner = 0; winner < count; winner++) {
+    for (const spot of [0.15, 0.5, 0.85]) {
+      const atPointer = (360 - wheelStop(count, winner, spot)) % 360;
+      assert.equal(Math.floor(atPointer / (360 / count)), winner);
+    }
+  }
+}
 
 assert.deepEqual(parseCSV('a,"b, ""c""\nd"\r\ne,f'), [["a", 'b, "c"\nd'], ["e", "f"]]);
 assert.equal(slug("Tacos (Beef)"), "tacos-beef");

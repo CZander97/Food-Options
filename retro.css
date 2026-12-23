@@ -191,7 +191,6 @@ html:has(.home) {
 .no-photo { display: grid; place-content: center; height: 100%; padding: 0 20px; color: var(--cream); text-align: center; rotate: -4deg; }
 .no-photo span { font-size: 1rem; }
 .no-photo strong { font: 400 clamp(2rem, 11vw, 3rem)/1.05 var(--script); }
-.credit { overflow: hidden; min-height: 1.5em; margin-top: 5px; color: #5b4a40; font-size: .72rem; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
 
 .facts { padding: 2px 8px 6px; text-align: center; }
 .facts h2 {
@@ -226,14 +225,43 @@ html:has(.home) {
 .likes-top { display: flex; align-items: center; justify-content: space-between; }
 .likes h2 { color: var(--red); font: 400 1.35rem/1.2 var(--sign); }
 #likes-list { margin: 10px 0 0; padding: 0; list-style: none; }
-#likes-list li { padding: 4px 0 8px; border-bottom: 2px dashed #b9a177; font-size: .95rem; }
+#likes-list li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 2px dashed #b9a177; font-size: .95rem; }
 #likes-list li:last-child { border: 0; }
-#likes-list a { display: block; padding-top: 8px; color: inherit; font-size: 1.05rem; font-weight: 700; }
+#likes-list li > :last-child { flex: 1; min-width: 0; }
+#likes-list .screen { flex: none; width: 104px; height: 80px; border-width: 4px; }
+#likes-list a { display: block; color: inherit; font-size: 1.05rem; font-weight: 700; }
+
+#spin { display: flex; width: 100%; margin: 16px 0 6px; }
+#spinner { width: min(420px, 100% - 24px); padding: 24px 18px; overflow-x: hidden; border: 0; text-align: center; }
+#spinner::backdrop { background: rgb(22 17 15 / .72); }
+.wheel { position: relative; width: min(100%, 340px, 50svh); margin: 0 auto; }
+#wheel { display: block; width: 100%; border: 6px solid var(--ink); border-radius: 50%; background: var(--ink); }
+#wheel path, #wheel circle { stroke: var(--ink); stroke-width: .8; }
+#wheel text { font-weight: 700; text-anchor: end; }
+/* The pointer, and the hub in the middle. */
+.wheel::before { content: ""; position: absolute; z-index: 1; top: -14px; left: 50%; width: 30px; height: 28px; translate: -50%; background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.wheel::after { content: "★"; position: absolute; inset: 0; display: grid; place-items: center; width: 15%; aspect-ratio: 1; margin: auto; border: 4px solid var(--ink); border-radius: 50%; background: var(--cream); color: var(--red); font-size: 1.4rem; line-height: 1; }
+/* The winner's picture covers the wheel, a moment after it stops. */
+#spinner .screen { position: absolute; z-index: 2; inset: -14px 0 0; }
+#spinner:not(.done) :is(.screen, .more) { visibility: hidden; }
+#spinner.done .screen { animation: pop .5s .8s cubic-bezier(.3, 1.5, .6, 1) backwards; }
+@keyframes pop { from { scale: 0; } }
+#picked { display: grid; align-content: center; min-height: 5.4rem; margin-top: 12px; font-weight: 700; }
+#picked strong { color: var(--red); font: 400 1.5rem/1.3 var(--sign); }
+.spinner-buttons { display: flex; justify-content: center; gap: 18px; margin-top: 6px; }
+.spinner-buttons .button { min-width: 116px; padding-inline: 18px; }
+#respin[aria-disabled] { opacity: .5; cursor: default; }
+/* A phone held sideways: the wheel goes beside the buttons. */
+@media (max-height: 480px) and (orientation: landscape) {
+  #spinner[open] { display: grid; grid-template-columns: auto 1fr; align-items: center; width: min(660px, 100% - 24px); }
+  .wheel { grid-row: 1 / 4; width: 74svh; }
+}
 
 /* Solid behind the small print, so stars don't run through the words. */
 footer { margin-top: 24px; font-size: .85rem; text-align: center; }
 summary { width: fit-content; margin: 0 auto; padding: 10px; border-radius: 10px; background: var(--teal); cursor: pointer; }
-footer p { padding: 4px 8px; border-radius: 10px; background: var(--teal); }
+footer p, footer ul { margin: 0; padding: 4px 8px; border-radius: 10px; background: var(--teal); list-style: none; }
+footer li { padding: 5px 0; overflow-wrap: anywhere; }
 footer a { color: inherit; }
 
 @media (hover: hover) {
@@ -242,4 +270,5 @@ footer a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .button, .round, .place, .home a, .arrow { transition: none; }
+  #spinner.done .screen { animation: none; }
 }

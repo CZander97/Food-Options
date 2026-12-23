@@ -351,6 +351,12 @@ function photoCandidates(page, name) {
   return [...new Set(urls)].slice(0, 3);
 }
 
+// Slices run clockwise from the top, where the pointer is. Returns the clockwise turn, in degrees, that puts
+// the winning slice under the pointer. spot: how far into the slice to stop, from 0 to 1.
+function wheelStop(count, winner, spot) {
+  return 360 - ((winner + spot) * 360) / count;
+}
+
 if (typeof module !== "undefined") {
-  module.exports = { parseCSV, slug, toRecipes, shoppingList, section, bySection, averageStars, starCount, milesBetween, toPlaces, overturePlaces, samePlace, foodTypes, FOOD_TYPES, examplePhoto, CHAIN_PHOTOS, mapsLink, photoCandidates };
+  module.exports = { parseCSV, slug, toRecipes, shoppingList, section, bySection, averageStars, starCount, milesBetween, toPlaces, overturePlaces, samePlace, foodTypes, FOOD_TYPES, examplePhoto, CHAIN_PHOTOS, mapsLink, photoCandidates, wheelStop };
 }

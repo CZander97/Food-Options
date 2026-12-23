@@ -8,7 +8,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍔</text></svg>">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fontdiner+Swanky&family=Yellowtail&display=swap">
-  <link rel="stylesheet" href="retro.css?v=26">
+  <link rel="stylesheet" href="retro.css?v=30">
 </head>
 <body class="swipe-page">
   <header>
@@ -56,14 +56,24 @@
         <h2 id="likes-title">Your likes</h2>
         <button id="clear-likes" class="button small">Clear</button>
       </div>
+      <button id="spin" class="button red">Spin the wheel</button>
       <ul id="likes-list"></ul>
     </section>
   </main>
 
+  <dialog id="spinner" class="card" aria-label="Restaurant wheel">
+    <div class="wheel"><svg id="wheel" viewBox="-100 -100 200 200" aria-hidden="true"></svg><div class="screen"></div></div>
+    <p id="picked" role="status"></p>
+    <a id="picked-link" class="more" target="_blank" rel="noopener">More photos and reviews</a>
+    <div class="spinner-buttons">
+      <button id="respin" class="button red">Respin</button>
+      <button id="spinner-close" class="button">Close</button>
+    </div>
+  </dialog>
+
   <template id="place-template">
     <article class="card place">
       <div class="screen"><p class="no-photo"><span>Now serving</span> <strong></strong></p></div>
-      <a class="credit" target="_blank" rel="noopener"></a>
       <span class="stamp yes" aria-hidden="true">Like</span>
       <span class="stamp no" aria-hidden="true">Nope</span>
       <div class="facts">
@@ -76,14 +86,15 @@
   </template>
 
   <footer>
-    <details>
-      <summary>Map credits</summary>
+    <details id="credits">
+      <summary>Photo and map credits</summary>
       <p><a href="https://overturemaps.org/">Overture Maps Foundation</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
+      <ul id="photo-credits"></ul>
     </details>
   </footer>
 
-  <script src="logic.js?v=14"></script>
+  <script src="logic.js?v=15"></script>
   <script src="overture.js?v=1"></script>
-  <script src="restaurants.js?v=8"></script>
+  <script src="restaurants.js?v=12"></script>
 </body>
 </html>
