@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#c5e1f7">
+  <meta name="theme-color" content="#3a3d42">
   <title>Dinner Schedule</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍲</text></svg>">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <!-- Clay shading for the title letters: light top-left edge, dark bottom-right edge, drop shadow. -->
@@ -23,7 +23,7 @@
       <feComposite in2="lightEdge" operator="in" result="light"/>
       <feGaussianBlur in="SourceAlpha" stdDeviation="3.5"/>
       <feOffset dx="4" dy="6" result="shadowShape"/>
-      <feFlood flood-color="#3a4f86" flood-opacity=".4"/>
+      <feFlood flood-color="#121220" flood-opacity=".45"/>
       <feComposite in2="shadowShape" operator="in" result="shadow"/>
       <feMerge>
         <feMergeNode in="shadow"/>
@@ -50,11 +50,9 @@
   <main id="planner" hidden>
     <section aria-labelledby="week-title">
       <div class="title-row">
-        <h2 id="week-title">This week</h2>
-        <div class="buttons">
-          <button id="open-recipes" class="button small">Recipes</button>
-          <button id="clear" class="button small red">Clear week</button>
-        </div>
+        <h2 id="week-title" class="sr-only">This week</h2>
+        <span id="average" role="img"><span class="rating"><span class="stars">⭐⭐⭐⭐⭐</span></span><span class="number"></span></span>
+        <button id="clear" class="button small red">Clear week</button>
       </div>
       <div id="week"></div>
     </section>
@@ -64,38 +62,45 @@
       <p id="empty">Nothing to buy yet. Pick a recipe above.</p>
       <ul id="list"></ul>
       <div class="actions">
-        <button id="copy-list" class="button purple">Copy list</button>
+        <button id="copy-list" class="button blue">Copy list</button>
         <button id="copy-week" class="button">Copy week plan</button>
       </div>
       <p id="status" role="status"></p>
     </section>
   </main>
 
-  <dialog id="recipes" aria-labelledby="recipes-title">
+  <dialog id="picker" aria-labelledby="picker-title">
     <div class="dialog-top">
-      <h2 id="recipes-title">Recipes</h2>
+      <h2 id="picker-title"></h2>
       <form method="dialog"><button class="button small">Close</button></form>
     </div>
-    <div id="recipe-list" tabindex="0" role="region" aria-labelledby="recipes-title"></div>
+    <div class="dialog-body">
+      <div id="other-list"></div>
+      <div id="recipe-list"></div>
+    </div>
   </dialog>
 
   <template id="recipe-template">
     <article class="clay recipe">
       <div class="picture" aria-hidden="true"></div>
       <div>
-        <h3></h3>
+        <h3><button type="button"></button></h3>
         <p class="stars"></p>
       </div>
       <ul></ul>
     </article>
   </template>
 
+  <template id="other-template">
+    <button class="clay other" type="button"><span class="emoji" aria-hidden="true"></span><span class="name"></span></button>
+  </template>
+
   <template id="day-template">
     <div class="clay day">
       <div class="picture" aria-hidden="true"></div>
       <div class="pick">
-        <div class="day-line"><label></label><span class="stars"></span></div>
-        <select></select>
+        <div class="day-line"><span class="day-name"></span><span class="stars"></span></div>
+        <button class="meal" type="button" aria-haspopup="dialog"></button>
       </div>
     </div>
   </template>
@@ -119,7 +124,7 @@
     </details>
   </footer>
 
-  <script src="logic.js"></script>
-  <script src="app.js"></script>
+  <script src="logic.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

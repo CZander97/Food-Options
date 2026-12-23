@@ -57,4 +57,17 @@ function shoppingList(picks, recipes) {
   return [...found.values()].map((e) => (e.count > 1 ? `${e.name} (x${e.count})` : e.name));
 }
 
-if (typeof module !== "undefined") module.exports = { parseCSV, slug, toRecipes, shoppingList };
+// Average difficulty of the recipes picked this week. Days without a rated recipe don't count. null if none.
+function averageStars(picks, recipes) {
+  const counts = picks
+    .map((pick) => recipes.find((r) => r.name === pick))
+    .map((recipe) => (recipe ? starCount(recipe) : 0))
+    .filter(Boolean);
+  return counts.length ? counts.reduce((a, b) => a + b) / counts.length : null;
+}
+
+function starCount(recipe) {
+  return recipe.stars.split("⭐").length - 1;
+}
+
+if (typeof module !== "undefined") module.exports = { parseCSV, slug, toRecipes, shoppingList, averageStars, starCount };

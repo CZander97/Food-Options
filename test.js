@@ -1,6 +1,6 @@
 // Run with: node test.js
 const assert = require("node:assert");
-const { parseCSV, slug, toRecipes, shoppingList } = require("./logic.js");
+const { parseCSV, slug, toRecipes, shoppingList, averageStars } = require("./logic.js");
 
 assert.deepEqual(parseCSV('a,"b, ""c""\nd"\r\ne,f'), [["a", 'b, "c"\nd'], ["e", "f"]]);
 assert.equal(slug("Tacos (Beef)"), "tacos-beef");
@@ -20,6 +20,11 @@ assert.deepEqual(
   ["Ground Beef (x3)", "Onion (x2)", "Salsa"]
 );
 assert.deepEqual(shoppingList(["N/A", "Eating Out"], recipes), []);
+
+const rated = [{ name: "Easy", stars: "⭐" }, { name: "Hard", stars: "⭐⭐⭐⭐" }, { name: "Unrated", stars: "" }];
+assert.equal(averageStars(["Easy", "Hard", "Takeout", "N/A", "Unrated"], rated), 2.5);
+assert.equal(averageStars(["Takeout", "N/A"], rated), null);
+
 assert.throws(() => toRecipes("Wrong,Headers\n1,2"));
 
 console.log("All checks passed");
