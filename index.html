@@ -3,128 +3,90 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#3a3d42">
-  <title>Dinner Schedule</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍲</text></svg>">
-  <link rel="stylesheet" href="style.css?v=2">
+  <meta name="theme-color" content="#150e22">
+  <title>Food Options</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💥</text></svg>">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&display=swap">
+  <link rel="stylesheet" href="retro.css?v=6">
 </head>
-<body>
-  <!-- Clay shading for the title letters: light top-left edge, dark bottom-right edge, drop shadow. -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <filter id="clay" x="-10%" y="-15%" width="125%" height="140%" color-interpolation-filters="sRGB">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="soft"/>
-      <feOffset in="soft" dx="-4" dy="-5" result="up"/>
-      <feComposite in="SourceAlpha" in2="up" operator="out" result="darkEdge"/>
-      <feFlood flood-color="#b03a00" flood-opacity=".75"/>
-      <feComposite in2="darkEdge" operator="in" result="dark"/>
-      <feOffset in="soft" dx="3.5" dy="4" result="down"/>
-      <feComposite in="SourceAlpha" in2="down" operator="out" result="lightEdge"/>
-      <feFlood flood-color="#fff" flood-opacity=".8"/>
-      <feComposite in2="lightEdge" operator="in" result="light"/>
-      <feGaussianBlur in="SourceAlpha" stdDeviation="3.5"/>
-      <feOffset dx="4" dy="6" result="shadowShape"/>
-      <feFlood flood-color="#121220" flood-opacity=".45"/>
-      <feComposite in2="shadowShape" operator="in" result="shadow"/>
-      <feMerge>
-        <feMergeNode in="shadow"/>
-        <feMergeNode in="SourceGraphic"/>
-        <feMergeNode in="dark"/>
-        <feMergeNode in="light"/>
-      </feMerge>
-    </filter>
+<body class="home">
+  <h1 class="sr-only">Food Options</h1>
+  <!-- A 1950s space comic cover. The burger planet (eat out) and the rocket pot (eat in) are the links. -->
+  <svg class="cover" viewBox="0 0 360 640" role="group" aria-label="What's for dinner?">
+    <defs>
+      <!-- Printed dots, fading out from the blast -->
+      <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="3.500" cy="3.500" r="2.300" fill="#ff2f6d"/></pattern>
+      <pattern id="shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="2.500" cy="2.500" r="1.400" fill="#150e22"/></pattern>
+      <radialGradient id="fade"><stop offset=".35" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+      <mask id="blast"><circle cx="186" cy="400" r="330" fill="url(#fade)"/></mask>
+    </defs>
+
+    <g aria-hidden="true">
+      <path d="M186 400L2785 342L2782 551ZM186 400L2714 1010L2644 1248ZM186 400L2503 1580L2382 1792ZM186 400L2291 1925L2197 2048ZM186 400L1603 2580L1440 2678ZM186 400L1006 2867L925 2893ZM186 400L566 2972L456 2986ZM186 400L-56 2989L-231 2966ZM186 400L-512 2905L-612 2874ZM186 400L-1118 2649L-1323 2518ZM186 400L-1795 2084L-1855 2011ZM186 400L-2147 1548L-2185 1467ZM186 400L-2339 1022L-2358 936ZM186 400L-2396 704L-2413 471ZM186 400L-2372 -64L-2351 -167ZM186 400L-2086 -865L-1962 -1065ZM186 400L-1890 -1165L-1729 -1359ZM186 400L-1359 -1691L-1197 -1802ZM186 400L-952 -1938L-724 -2036ZM186 400L-182 -2174L70 -2197ZM186 400L586 -2169L706 -2148ZM186 400L1014 -2065L1104 -2033ZM186 400L1519 -1832L1583 -1793ZM186 400L2018 -1445L2143 -1312ZM186 400L2342 -1053L2445 -886ZM186 400L2678 -341L2711 -222Z" fill="#c4183c" opacity=".55"/>
+      <circle cx="186" cy="400" r="330" fill="url(#dots)" mask="url(#blast)"/>
+      <g stroke="#150e22" stroke-width="3" stroke-linejoin="round">
+        <path d="M420 400L301 422L372 472L286 462L353 552L247 481L295 619L213 496L207 628L174 530L137 572L129 515L64 562L97 481L34 494L92 436L-1 435L51 400L-2 365L67 354L-19 273L86 309L65 239L136 299L128 194L174 272L203 215L221 277L289 192L265 295L319 278L301 329L358 333L296 379Z" fill="#e3202f"/>
+        <path d="M351 400L287 421L326 462L269 460L294 520L230 475L233 544L195 483L171 540L160 479L102 546L116 478L69 485L113 433L8 438L93 400L34 368L108 365L53 303L119 325L107 263L158 314L171 261L197 298L229 268L232 320L303 270L253 352L342 331L287 378Z" fill="#ff8a1f"/>
+        <path d="M306 400L255 417L279 449L235 443L246 487L211 467L199 509L178 465L140 521L145 459L89 486L128 430L74 428L116 400L74 372L130 371L101 325L152 350L146 295L177 327L202 272L210 336L252 305L233 358L279 351L247 385Z" fill="#ffd92e"/>
+      </g>
+      <path d="M265 400L228 411L248 436L216 430L225 468L197 440L186 477L175 441L150 462L156 430L125 435L147 410L107 400L146 389L125 365L155 369L148 334L175 361L186 335L196 361L221 340L215 371L250 363L228 389Z" fill="#fff8e0"/>
+      <g stroke="#150e22" stroke-width="2.500"><g><circle cx="30" cy="232" r="17" fill="#3db7e4"/><path d="M34.2 215.5A17 17 0 0 1 25.8 248.5A19.5 19.5 0 0 0 34.2 215.5Z" fill="#1d5f9c" stroke="none"/><circle cx="30" cy="232" r="17" fill="none"/></g><g><circle cx="62" cy="268" r="8" fill="#b06be0"/><path d="M64.0 260.2A8 8 0 0 1 60.0 275.8A9.2 9.2 0 0 0 64.0 260.2Z" fill="#6a2f9c" stroke="none"/><circle cx="62" cy="268" r="8" fill="none"/></g><g><circle cx="330" cy="378" r="13" fill="#5fce6a"/><path d="M333.2 365.4A13 13 0 0 1 326.8 390.6A14.9 14.9 0 0 0 333.2 365.4Z" fill="#23793a" stroke="none"/><circle cx="330" cy="378" r="13" fill="none"/></g><g><circle cx="334" cy="610" r="24" fill="#e8b13a"/><path d="M340.0 586.7A24 24 0 0 1 328.0 633.3A27.6 27.6 0 0 0 340.0 586.7Z" fill="#94601a" stroke="none"/><circle cx="334" cy="610" r="24" fill="none"/></g><g><circle cx="20" cy="606" r="11" fill="#ff7a5c"/><path d="M22.8 595.3A11 11 0 0 1 17.2 616.7A12.6 12.6 0 0 0 22.8 595.3Z" fill="#a32a2a" stroke="none"/><circle cx="20" cy="606" r="11" fill="none"/></g></g>
+
+      <g transform="translate(0 -20) rotate(-4 180 110)" stroke-linejoin="round">
+        <g transform="translate(6 8)"><text x="180" y="132" text-anchor="middle" font-size="76" textLength="330" lengthAdjust="spacingAndGlyphs" fill="#d11f2d" stroke="#150e22" stroke-width="9" paint-order="stroke">Food Options</text></g>
+        <g transform="translate(3 4)"><text x="180" y="132" text-anchor="middle" font-size="76" textLength="330" lengthAdjust="spacingAndGlyphs" fill="#d11f2d">Food Options</text></g>
+        <text x="180" y="132" text-anchor="middle" font-size="76" textLength="330" lengthAdjust="spacingAndGlyphs" fill="#ffe02e" stroke="#150e22" stroke-width="3" paint-order="stroke">Food Options</text>
+      </g>
+    </g>
+
+    <a href="restaurants.html" aria-label="Eat out: Restaurant Selector. Swipe through places near you.">
+      <g transform="translate(234 238) rotate(-15)" stroke="#150e22" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M-112 6A112 27 0 0 1 112 6" fill="none" stroke-width="15"/><path d="M-112 6A112 27 0 0 1 112 6" fill="none" stroke="#3db7e4" stroke-width="9"/>
+        <path d="M-72 30H72Q70 60 42 60H-42Q-70 60-72 30Z" fill="#f09a35"/>
+        <rect x="-76" y="12" width="152" height="21" rx="10" fill="#7a3014"/>
+        <path d="M-74 4H74L52 6L36 25L20 6H-22L-38 22L-54 6Z" fill="#ffd92e"/>
+        <path d="M-80 -8H80V4q-5 7 -10 0q-5 12 -10 0q-5 7 -10 0q-5 12 -10 0q-5 7 -10 0q-5 12 -10 0q-5 7 -10 0q-5 12 -10 0q-5 7 -10 0q-5 12 -10 0q-5 7 -10 0q-5 12 -10 0q-5 7 -10 0q-5 12 -10 0q-5 7 -10 0q-5 12 -10 0Z" fill="#5fce3f"/>
+        <path d="M-74-8Q-72-68 0-70T74-8Z" fill="#f7aa42"/>
+        <path d="M22-67Q74-54 74-8H34Q46-40 22-67Z" fill="url(#shade)" stroke="none"/>
+        <path d="M-60-22Q-54-50-24-58" fill="none" stroke="#fff3cf" stroke-width="5"/>
+        <g fill="#fff3cf" stroke-width="1.500"><ellipse cx="-22" cy="-38" rx="6" ry="3.500" transform="rotate(-20 -22 -38)"/><ellipse cx="4" cy="-54" rx="6" ry="3.500"/><ellipse cx="10" cy="-28" rx="6" ry="3.500" transform="rotate(12 10 -28)"/><ellipse cx="36" cy="-42" rx="6" ry="3.500" transform="rotate(28 36 -42)"/><ellipse cx="-42" cy="-20" rx="6" ry="3.500" transform="rotate(-30 -42 -20)"/><ellipse cx="48" cy="-20" rx="6" ry="3.500" transform="rotate(35 48 -20)"/></g>
+        <path d="M-112 6A112 27 0 0 0 112 6" fill="none" stroke-width="15"/><path d="M-112 6A112 27 0 0 0 112 6" fill="none" stroke="#3db7e4" stroke-width="9"/><path d="M-96 20A112 27 0 0 0 40 31" fill="none" stroke="#c9f1ff" stroke-width="2.500"/>
+      </g>
+      <g transform="rotate(-3 130 330)">
+        <path d="M20 306H258V351H20Z" fill="#150e22" transform="translate(5 6)"/>
+        <path class="panel" d="M20 306H258V351H20Z" fill="#fff8e0" stroke="#150e22" stroke-width="3"/>
+        <path d="M12 286H98L92 311H16Z" fill="#e3202f" stroke="#150e22" stroke-width="3"/>
+        <text x="54" y="306" text-anchor="middle" font-size="21" fill="#ffe02e">Eat out!</text>
+        <text x="139" y="340" text-anchor="middle" font-size="30" textLength="218" lengthAdjust="spacingAndGlyphs" fill="#150e22">Restaurant Selector</text>
+      </g>
+    </a>
+
+    <a href="dinner.html" aria-label="Eat in: Dinner Schedule. Plan the week and get a shopping list.">
+      <g transform="translate(128 456) rotate(22)" stroke="#150e22" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M-24 52Q-54 96-16 118Q-18 136 2 160Q18 136 18 118Q54 96 24 52Z" fill="#ff5a1f"/>
+        <path d="M-13 54Q-30 90 0 126Q30 90 13 54Z" fill="#ffd92e" stroke-width="2"/>
+        <path d="M-50 14L-84 56L-74 74L-34 44ZM50 14L84 56L74 74L34 44Z" fill="#3db7e4"/>
+        <path d="M-22 42H22L28 58H-28Z" fill="#6b7a86"/>
+        <!-- The pot: loop handles, body, lid with a knob, steam -->
+        <path d="M-64-8H-84V10H-64M64-8H84V10H64" fill="none" stroke-width="12"/><path d="M-64-8H-84V10H-64M64-8H84V10H64" fill="none" stroke="#dfe9ee" stroke-width="6"/>
+        <path d="M-66-20H66V20Q66 46 38 46H-38Q-66 46-66 20Z" fill="#e3202f"/>
+        <path d="M34-20H66V20Q66 46 38 46H20Q44 20 34-20Z" fill="url(#shade)" stroke="none"/>
+        <path d="M-64-28Q-56-58 0-60T64-28Z" fill="#dfe9ee"/><path d="M20-58Q58-52 64-28H42Q40-46 20-58Z" fill="url(#shade)" stroke="none"/>
+        <path d="M-48-34Q-40-48-16-52" fill="none" stroke="#fff" stroke-width="5"/>
+        <rect x="-72" y="-30" width="144" height="12" rx="6" fill="#fff8e0"/>
+        <path d="M-5-60V-68H5V-60Z" fill="#6b7a86"/><ellipse cy="-73" rx="14" ry="7" fill="#e3202f"/>
+        <g fill="none" stroke="#fff8e0" stroke-width="2.500"><ellipse cy="13" rx="25" ry="8.500"/><ellipse cy="13" rx="25" ry="8.500" transform="rotate(60 0 13)"/><ellipse cy="13" rx="25" ry="8.500" transform="rotate(120 0 13)"/></g><circle cy="13" r="5" fill="#ffd92e" stroke-width="2"/>
+        <g fill="none"><path d="M36-68q-12-10 0-20t0-20" stroke-width="10"/><path d="M36-68q-12-10 0-20t0-20" stroke="#fff" stroke-width="5"/></g>
+      </g>
+      <g transform="rotate(-3 220 560)">
+        <path d="M106 538H344V583H106Z" fill="#150e22" transform="translate(5 6)"/>
+        <path class="panel" d="M106 538H344V583H106Z" fill="#fff8e0" stroke="#150e22" stroke-width="3"/>
+        <path d="M262 518H348L344 543H266Z" fill="#25a04a" stroke="#150e22" stroke-width="3"/>
+        <text x="305" y="538" text-anchor="middle" font-size="21" fill="#fff8e0">Eat in!</text>
+        <text x="225" y="572" text-anchor="middle" font-size="30" textLength="202" lengthAdjust="spacingAndGlyphs" fill="#150e22">Dinner Schedule</text>
+      </g>
+    </a>
   </svg>
-
-  <header>
-    <h1>
-      <span class="sr-only">Dinner Schedule</span>
-      <span class="clay-title" aria-hidden="true">
-        <svg viewBox="0 0 315 102"><g><path transform="translate(12)" d="M0 8V80H12A36 36 0 0 0 12 8Z"/><path transform="translate(82)" d="M0 32V80M0 10V10.1"/><path transform="translate(104)" d="M0 30V80M0 48A17 18 0 0 1 34 48V80"/><path transform="translate(160)" d="M0 30V80M0 48A17 18 0 0 1 34 48V80"/><path transform="translate(216)" d="M2 55H40A20 25 0 1 0 34 72.9"/><path transform="translate(278)" d="M0 30V80M0 52A20 22 0 0 1 21 31"/></g></svg>
-        <svg viewBox="0 0 445 102"><g><path transform="translate(12)" d="M40 20C34 3 4 4 4 26C4 46 42 42 42 62C42 84 6 85 0 68"/><path transform="translate(76)" d="M35 38.5A20 25 0 1 0 35 71.5"/><path transform="translate(133)" d="M0 8V80M0 48A17 18 0 0 1 34 48V80"/><path transform="translate(189)" d="M2 55H40A20 25 0 1 0 34 72.9"/><path transform="translate(251)" d="M38 8V80M38 55A19 25 0 1 0 38 55.1"/><path transform="translate(311)" d="M0 30V62A17 18 0 0 0 34 62M34 30V80"/><path transform="translate(367)" d="M0 8V80"/><path transform="translate(389)" d="M2 55H40A20 25 0 1 0 34 72.9"/></g></svg>
-      </span>
-    </h1>
-  </header>
-
-  <p id="loading" role="status"></p>
-  <button id="retry" class="button" hidden>Try again</button>
-
-  <main id="planner" hidden>
-    <section aria-labelledby="week-title">
-      <div class="title-row">
-        <h2 id="week-title" class="sr-only">This week</h2>
-        <span id="average" role="img"><span class="rating"><span class="stars">⭐⭐⭐⭐⭐</span></span><span class="number"></span></span>
-        <button id="clear" class="button small red">Clear week</button>
-      </div>
-      <div id="week"></div>
-    </section>
-
-    <section class="clay list-card" aria-labelledby="list-title">
-      <h2 id="list-title">Shopping list</h2>
-      <p id="empty">Nothing to buy yet. Pick a recipe above.</p>
-      <ul id="list"></ul>
-      <div class="actions">
-        <button id="copy-list" class="button blue">Copy list</button>
-        <button id="copy-week" class="button">Copy week plan</button>
-      </div>
-      <p id="status" role="status"></p>
-    </section>
-  </main>
-
-  <dialog id="picker" aria-labelledby="picker-title">
-    <div class="dialog-top">
-      <h2 id="picker-title"></h2>
-      <form method="dialog"><button class="button small">Close</button></form>
-    </div>
-    <div class="dialog-body">
-      <div id="other-list"></div>
-      <div id="recipe-list"></div>
-    </div>
-  </dialog>
-
-  <template id="recipe-template">
-    <article class="clay recipe">
-      <div class="picture" aria-hidden="true"></div>
-      <div>
-        <h3><button type="button"></button></h3>
-        <p class="stars"></p>
-      </div>
-      <ul></ul>
-    </article>
-  </template>
-
-  <template id="other-template">
-    <button class="clay other" type="button"><span class="emoji" aria-hidden="true"></span><span class="name"></span></button>
-  </template>
-
-  <template id="day-template">
-    <div class="clay day">
-      <div class="picture" aria-hidden="true"></div>
-      <div class="pick">
-        <div class="day-line"><span class="day-name"></span><span class="stars"></span></div>
-        <button class="meal" type="button" aria-haspopup="dialog"></button>
-      </div>
-    </div>
-  </template>
-
-  <footer>
-    <details>
-      <summary>Photo credits</summary>
-      <p>From Wikimedia Commons, resized and cropped.</p>
-      <ul id="credits">
-        <li><a href="https://commons.wikimedia.org/wiki/File:Chicken_nuggets.jpg">Chicken nuggets</a> by Horacio Cambeiro, <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a></li>
-        <li><a href="https://commons.wikimedia.org/wiki/File:Bowl_of_chili_with_sour_cream_and_cheese.jpg">Bowl of chili with sour cream and cheese</a> by Andy Melton from Lancing, TN, USA, <a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a></li>
-        <li><a href="https://commons.wikimedia.org/wiki/File:Grilled_Cheese_and_Tomato_Soup_(5899244194).jpg">Grilled Cheese and Tomato Soup (5899244194)</a> by Neil Conway from Oakland, USA, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a></li>
-        <li><a href="https://commons.wikimedia.org/wiki/File:Healthy-regional-dishes-1329449.jpg">Healthy-regional-dishes-1329449</a> by WDnet, <a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a></li>
-        <li><a href="https://commons.wikimedia.org/wiki/File:Spaghetti_bolognese_at_restaurant_Persilja.jpg">Spaghetti bolognese at restaurant Persilja</a> by JIP, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a></li>
-        <li><a href="https://commons.wikimedia.org/wiki/File:Spaghetti_with_eggplant_and_sausage_(10000066526).jpg">Spaghetti with eggplant and sausage (10000066526)</a> by Luca Nebuloni from Milan, Italy, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a></li>
-        <li><a href="https://commons.wikimedia.org/wiki/File:BBQ_steak_-_stonesoup.jpg">BBQ steak - stonesoup</a> by jules / stonesoup, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a></li>
-        <li><a href="https://commons.wikimedia.org/wiki/File:A_angus_beef_steak_with_potato_slices_and_vegetables.jpg">A angus beef steak with potato slices and vegetables</a> by Geoffreyrabbit, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li>
-        <li><a href="https://commons.wikimedia.org/wiki/File:Mmm..._Tacos.jpg">Mmm... Tacos</a> by jeffreyw, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a></li>
-        <li><a href="https://commons.wikimedia.org/wiki/File:Chicken_Tacos_(2382785084).jpg">Chicken Tacos (2382785084)</a> by Glen Edelson from ATLANTA, USA, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a></li>
-      </ul>
-    </details>
-  </footer>
-
-  <script src="logic.js?v=2"></script>
-  <script src="app.js?v=2"></script>
 </body>
 </html>

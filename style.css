@@ -74,6 +74,9 @@ header { margin: 0 4px 28px; }
 .rating .stars { display: block; position: relative; font-size: inherit; line-height: inherit; filter: saturate(1.5) brightness(1.12); }
 #average { display: flex; align-items: center; gap: 8px; font-size: 1.2rem; font-weight: 800; }
 
+.buttons { display: flex; gap: 10px; }
+a.button { display: inline-flex; align-items: center; text-decoration: none; }
+
 #week { display: grid; gap: 18px; }
 
 .day { display: flex; align-items: center; gap: 14px; padding: 16px; transition: transform .3s var(--spring); }
@@ -245,6 +248,10 @@ footer a { color: inherit; }
   .day { gap: 10px; padding: 14px; }
   .picture { width: 76px; height: 76px; padding: 6px; }
   h2 { font-size: 1.2rem; }
+  .title-row, .buttons { gap: 8px; }
+  .title-row .button { padding-inline: 12px; }
+  .rating { font-size: min(1.4rem, 5.2vw); }
+  #average { gap: 5px; font-size: 1.05rem; }
   .meal { padding: 8px 28px 8px 12px; background-position: right 11px center; font-size: 16px; }
 }
 @media (min-width: 800px) {

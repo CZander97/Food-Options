@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#3a3d42">
+  <title>Dinner Schedule</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍲</text></svg>">
+  <link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+  <!-- Clay shading for the title letters: light top-left edge, dark bottom-right edge, drop shadow. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="clay" x="-10%" y="-15%" width="125%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="soft"/>
+      <feOffset in="soft" dx="-4" dy="-5" result="up"/>
+      <feComposite in="SourceAlpha" in2="up" operator="out" result="darkEdge"/>
+      <feFlood flood-color="#b03a00" flood-opacity=".75"/>
+      <feComposite in2="darkEdge" operator="in" result="dark"/>
+      <feOffset in="soft" dx="3.5" dy="4" result="down"/>
+      <feComposite in="SourceAlpha" in2="down" operator="out" result="lightEdge"/>
+      <feFlood flood-color="#fff" flood-opacity=".8"/>
+      <feComposite in2="lightEdge" operator="in" result="light"/>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3.5"/>
+      <feOffset dx="4" dy="6" result="shadowShape"/>
+      <feFlood flood-color="#121220" flood-opacity=".45"/>
+      <feComposite in2="shadowShape" operator="in" result="shadow"/>
+      <feMerge>
+        <feMergeNode in="shadow"/>
+        <feMergeNode in="SourceGraphic"/>
+        <feMergeNode in="dark"/>
+        <feMergeNode in="light"/>
+      </feMerge>
+    </filter>
+  </svg>
+
+  <header>
+    <h1>
+      <span class="sr-only">Dinner Schedule</span>
+      <span class="clay-title" aria-hidden="true">
+        <svg viewBox="0 0 315 102"><g><path transform="translate(12)" d="M0 8V80H12A36 36 0 0 0 12 8Z"/><path transform="translate(82)" d="M0 32V80M0 10V10.1"/><path transform="translate(104)" d="M0 30V80M0 48A17 18 0 0 1 34 48V80"/><path transform="translate(160)" d="M0 30V80M0 48A17 18 0 0 1 34 48V80"/><path transform="translate(216)" d="M2 55H40A20 25 0 1 0 34 72.9"/><path transform="translate(278)" d="M0 30V80M0 52A20 22 0 0 1 21 31"/></g></svg>
+        <svg viewBox="0 0 445 102"><g><path transform="translate(12)" d="M40 20C34 3 4 4 4 26C4 46 42 42 42 62C42 84 6 85 0 68"/><path transform="translate(76)" d="M35 38.5A20 25 0 1 0 35 71.5"/><path transform="translate(133)" d="M0 8V80M0 48A17 18 0 0 1 34 48V80"/><path transform="translate(189)" d="M2 55H40A20 25 0 1 0 34 72.9"/><path transform="translate(251)" d="M38 8V80M38 55A19 25 0 1 0 38 55.1"/><path transform="translate(311)" d="M0 30V62A17 18 0 0 0 34 62M34 30V80"/><path transform="translate(367)" d="M0 8V80"/><path transform="translate(389)" d="M2 55H40A20 25 0 1 0 34 72.9"/></g></svg>
+      </span>
+    </h1>
+  </header>
+
+  <p id="loading" role="status"></p>
+  <button id="retry" class="button" hidden>Try again</button>
+
+  <main id="planner" hidden>
+    <section aria-labelledby="week-title">
+      <div class="title-row">
+        <h2 id="week-title" class="sr-only">This week</h2>
+        <span id="average" role="img"><span class="rating"><span class="stars">⭐⭐⭐⭐⭐</span></span><span class="number"></span></span>
+        <div class="buttons">
+          <a class="button small" href="index.html">Home</a>
+          <button id="clear" class="button small red">Clear</button>
+        </div>
+      </div>
+      <div id="week"></div>
+    </section>
+
+    <section class="clay list-card" aria-labelledby="list-title">
+      <h2 id="list-title">Shopping list</h2>
+      <p id="empty">Nothing to buy yet. Pick a recipe above.</p>
+      <ul id="list"></ul>
+      <div class="actions">
+        <button id="copy-list" class="button blue">Copy list</button>
+        <button id="copy-week" class="button">Copy week plan</button>
+      </div>
+      <p id="status" role="status"></p>
+    </section>
+  </main>
+
+  <dialog id="picker" aria-labelledby="picker-title">
+    <div class="dialog-top">
+      <h2 id="picker-title"></h2>
+      <form method="dialog"><button class="button small">Close</button></form>
+    </div>
+    <div class="dialog-body">
+      <div id="other-list"></div>
+      <div id="recipe-list"></div>
+    </div>
+  </dialog>
+
+  <template id="recipe-template">
+    <article class="clay recipe">
+      <div class="picture" aria-hidden="true"></div>
+      <div>
+        <h3><button type="button"></button></h3>
+        <p class="stars"></p>
+      </div>
+      <ul></ul>
+    </article>
+  </template>
+
+  <template id="other-template">
+    <button class="clay other" type="button"><span class="emoji" aria-hidden="true"></span><span class="name"></span></button>
+  </template>
+
+  <template id="day-template">
+    <div class="clay day">
+      <div class="picture" aria-hidden="true"></div>
+      <div class="pick">
+        <div class="day-line"><span class="day-name"></span><span class="stars"></span></div>
+        <button class="meal" type="button" aria-haspopup="dialog"></button>
+      </div>
+    </div>
+  </template>
+
+  <footer>
+    <details>
+      <summary>Photo credits</summary>
+      <p>From Wikimedia Commons, resized and cropped.</p>
+      <ul id="credits">
+        <li><a href="https://commons.wikimedia.org/wiki/File:Chicken_nuggets.jpg">Chicken nuggets</a> by Horacio Cambeiro, <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Bowl_of_chili_with_sour_cream_and_cheese.jpg">Bowl of chili with sour cream and cheese</a> by Andy Melton from Lancing, TN, USA, <a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Grilled_Cheese_and_Tomato_Soup_(5899244194).jpg">Grilled Cheese and Tomato Soup (5899244194)</a> by Neil Conway from Oakland, USA, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Healthy-regional-dishes-1329449.jpg">Healthy-regional-dishes-1329449</a> by WDnet, <a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Spaghetti_bolognese_at_restaurant_Persilja.jpg">Spaghetti bolognese at restaurant Persilja</a> by JIP, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Spaghetti_with_eggplant_and_sausage_(10000066526).jpg">Spaghetti with eggplant and sausage (10000066526)</a> by Luca Nebuloni from Milan, Italy, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:BBQ_steak_-_stonesoup.jpg">BBQ steak - stonesoup</a> by jules / stonesoup, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:A_angus_beef_steak_with_potato_slices_and_vegetables.jpg">A angus beef steak with potato slices and vegetables</a> by Geoffreyrabbit, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Mmm..._Tacos.jpg">Mmm... Tacos</a> by jeffreyw, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Chicken_Tacos_(2382785084).jpg">Chicken Tacos (2382785084)</a> by Glen Edelson from ATLANTA, USA, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a></li>
+      </ul>
+    </details>
+  </footer>
+
+  <script src="logic.js?v=4"></script>
+  <script src="app.js?v=3"></script>
+</body>
+</html>
