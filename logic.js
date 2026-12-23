@@ -42,6 +42,29 @@ function toRecipes(csv) {
     });
 }
 
+const SECTIONS = ["Meat", "Produce", "Dairy", "Bread", "Pantry", "Frozen", "Other"];
+
+// The first match wins, so "Tomato Soup" is Pantry before "tomato" can make it Produce.
+const SECTION_WORDS = [
+  ["Frozen", /frozen|ice cream|popsicle/],
+  ["Bread", /tortilla(?!.*chip)|\bbread(?!.*crumb)|\bbuns?\b|\brolls?\b|bagel|baguette|\bpitas?\b|\bnaan|english muffin|croissant/],
+  ["Produce", /bell pepper|green beans?|green chil/],
+  ["Pantry", /\bcans?\b|canned|\bbox|\bjar|packet|\bmix\b|soup|sauce|salsa|broth|stock|bouillon|gravy|paste|seasoning|spice|powder|flakes|dried|beans?\b|lentil|rotel|pasta|spaghetti|macaroni|mac and cheese|mac & cheese|noodle|penne|lasagna|ramen|\brice\b|quinoa|\boats?\b|cereal|flour|sugar|cornstarch|baking|yeast|vanilla|\bsalt\b|^(black |white |ground |cayenne )?pepper$|cumin|paprika|oregano|cinnamon|\boil\b|vinegar|ketchup|mustard|mayo|dressing|pickle|olives?\b|syrup|honey|\bjam\b|jelly|peanut butter|almond butter|coconut milk|evaporated|condensed|chips|cracker|crumbs|crouton|stuffing|\bnuts\b|almonds|walnuts|pecans|juice/],
+  ["Dairy", /cheese|cheddar|mozzarella|parmesan|provolone|\bfeta|ricotta|milk|cream|\bbutter\b|margarine|yogurt|\beggs?\b|half and half/],
+  ["Meat", /beef|steak|sausage|kielbasa|bratwurst|\bbrats?\b|chicken|turkey|pork|bacon|\bham\b|hamburger|hot dog|pepperoni|salami|chorizo|meatball|\blamb|\bribs?\b|brisket|roast|fish|salmon|tuna|tilapia|\bcod\b|shrimp|crab/],
+  ["Produce", /onion|potato|tomato|pepper|lettuce|broccoli|asparagus|carrot|celery|garlic|spinach|kale|cabbage|cauliflower|cucumber|zucchini|squash|mushroom|\bcorn\b|\bpeas\b|brussels|radish|\bbeets?\b|eggplant|avocado|guacamole|salad|jalapen|ginger|cilantro|parsley|basil|rosemary|thyme|chives|scallion|shallot|\bleeks?\b|lemon|\blimes?\b|orange|apple|banana|berr(y|ies)|grapes|melon|peach|\bpears?\b|mango|pumpkin|fruit|vegetable|veggie/],
+];
+
+function section(item) {
+  const name = plain(item).replace(/ \(x\d+\)$/, "");
+  return (SECTION_WORDS.find(([, words]) => words.test(name)) || ["Other"])[0];
+}
+
+// ["Onion", "Steak"] -> [["Meat", ["Steak"]], ["Produce", ["Onion"]]]. Empty sections are left out.
+function bySection(items) {
+  return SECTIONS.map((name) => [name, items.filter((item) => section(item) === name)]).filter(([, found]) => found.length);
+}
+
 // picks: one recipe name (or "Takeout" etc.) per day. Anything that is not a recipe adds nothing.
 function shoppingList(picks, recipes) {
   const found = new Map();
@@ -329,5 +352,5 @@ function photoCandidates(page, name) {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { parseCSV, slug, toRecipes, shoppingList, averageStars, starCount, milesBetween, toPlaces, overturePlaces, samePlace, foodTypes, FOOD_TYPES, examplePhoto, CHAIN_PHOTOS, mapsLink, photoCandidates };
+  module.exports = { parseCSV, slug, toRecipes, shoppingList, section, bySection, averageStars, starCount, milesBetween, toPlaces, overturePlaces, samePlace, foodTypes, FOOD_TYPES, examplePhoto, CHAIN_PHOTOS, mapsLink, photoCandidates };
 }

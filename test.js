@@ -1,6 +1,6 @@
 // Run with: node test.js
 const assert = require("node:assert");
-const { parseCSV, slug, toRecipes, shoppingList, averageStars, milesBetween, toPlaces, overturePlaces, samePlace, foodTypes, FOOD_TYPES, examplePhoto, mapsLink, photoCandidates } = require("./logic.js");
+const { parseCSV, slug, toRecipes, shoppingList, section, bySection, averageStars, milesBetween, toPlaces, overturePlaces, samePlace, foodTypes, FOOD_TYPES, examplePhoto, mapsLink, photoCandidates } = require("./logic.js");
 const { tileId, decodeTile, tilesAround } = require("./overture.js");
 
 assert.deepEqual(parseCSV('a,"b, ""c""\nd"\r\ne,f'), [["a", 'b, "c"\nd'], ["e", "f"]]);
@@ -21,6 +21,18 @@ assert.deepEqual(
   ["Ground Beef (x3)", "Onion (x2)", "Salsa"]
 );
 assert.deepEqual(shoppingList(["N/A", "Eating Out"], recipes), []);
+
+const sections = {
+  Meat: "Chicken Breast, Ground Beef, Italian Sausage, Kielbasa, Steak (x2), Shrimp",
+  Produce: "Asparagus, Bell Pepper, Broccoli, Lettuce, Little Potatoes, Onion (x3), Potatoes, Green Beans, Eggplant, Butternut Squash, Jalapeños",
+  Dairy: "Cheese, Mexican Cheese, Sour Cream, Butter, Eggs, Pepper Jack Cheese",
+  Bread: "Bread, Tortillas, Flour Tortillas, Hamburger Buns",
+  Pantry: "Black Beans, Mac and Cheese box, Pasta, Pasta Sauce, Red Beans, Rotel, Salsa, Spices, Tomato Soup, Black Pepper (x2), Tortilla Chips, Chicken Broth, Garlic Powder, Peanut Butter, Breadcrumbs, Rice",
+  Frozen: "Frozen Chicken Nuggets",
+  Other: "Paper Towels",
+};
+for (const [name, items] of Object.entries(sections)) for (const item of items.split(", ")) assert.equal(section(item), name, item);
+assert.deepEqual(bySection(["Onion (x2)", "Steak", "Salsa", "Potatoes"]), [["Meat", ["Steak"]], ["Produce", ["Onion (x2)", "Potatoes"]], ["Pantry", ["Salsa"]]]);
 
 const rated = [{ name: "Easy", stars: "⭐" }, { name: "Hard", stars: "⭐⭐⭐⭐" }, { name: "Unrated", stars: "" }];
 assert.equal(averageStars(["Easy", "Hard", "Takeout", "N/A", "Unrated"], rated), 2.5);

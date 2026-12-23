@@ -1,5 +1,5 @@
 :root {
-  --bg: #3a3d42;
+  --bg: #0b1229;
   --on-bg: #f1f6fb;
   --clay: #fffaf2;
   --ink: #1d2f4a;
@@ -8,7 +8,7 @@
   --blue: #2f6fc4;
   --sky: #b9daf8;
   --butter: #ffdf94;
-  --shade: rgb(18 18 32 / .36);
+  --shade: rgb(5 9 28 / .5);
   --dent: rgb(40 70 130 / .2);
   /* Faint bumps, like clay smoothed by hand. Blended into the color of whatever uses it. */
   --texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.014 .017' numOctaves='1' seed='7' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='white' surfaceScale='5' diffuseConstant='1.1'%3E%3CfeDistantLight azimuth='225' elevation='62'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23t)'/%3E%3C/svg%3E");
@@ -36,7 +36,7 @@ h1, h2, p { margin: 0; }
 .clay-title svg { height: min(23.5vw - 8px, 84px); overflow: visible; }
 .clay-title g {
   fill: none;
-  stroke: #ff9233;
+  stroke: #1fb8ae;
   stroke-width: 18;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -178,7 +178,8 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 
 .list-card { margin-top: 30px; padding: 24px 22px; }
 #empty { margin-top: 8px; color: var(--soft-ink); }
-#list { margin: 12px 0 0; padding: 0; list-style: none; }
+#list h3 { margin: 18px 0 0; color: var(--blue); font-size: 1.1rem; font-weight: 800; }
+#list ul { margin: 0; padding: 0; list-style: none; }
 /* Grooves scored into the clay: a dark line with a lit edge under it. */
 #list li { padding: 9px 2px; box-shadow: 0 2px 0 -1px var(--dent), 0 4px 1px -2px #fff; border-bottom: 2px solid rgb(40 70 130 / .13); }
 #list li:last-child { border: 0; box-shadow: none; }

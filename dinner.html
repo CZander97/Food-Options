@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#3a3d42">
+  <meta name="theme-color" content="#0b1229">
   <title>Dinner Schedule</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍲</text></svg>">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
   <!-- Clay shading for the title letters: light top-left edge, dark bottom-right edge, drop shadow. -->
@@ -15,7 +15,7 @@
       <feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="soft"/>
       <feOffset in="soft" dx="-4" dy="-5" result="up"/>
       <feComposite in="SourceAlpha" in2="up" operator="out" result="darkEdge"/>
-      <feFlood flood-color="#b03a00" flood-opacity=".75"/>
+      <feFlood flood-color="#04403f" flood-opacity=".7"/>
       <feComposite in2="darkEdge" operator="in" result="dark"/>
       <feOffset in="soft" dx="3.5" dy="4" result="down"/>
       <feComposite in="SourceAlpha" in2="down" operator="out" result="lightEdge"/>
@@ -63,7 +63,7 @@
     <section class="clay list-card" aria-labelledby="list-title">
       <h2 id="list-title">Shopping list</h2>
       <p id="empty">Nothing to buy yet. Pick a recipe above.</p>
-      <ul id="list"></ul>
+      <div id="list"></div>
       <div class="actions">
         <button id="copy-list" class="button blue">Copy list</button>
         <button id="copy-week" class="button">Copy week plan</button>
@@ -127,7 +127,7 @@
     </details>
   </footer>
 
-  <script src="logic.js?v=4"></script>
-  <script src="app.js?v=3"></script>
+  <script src="logic.js?v=14"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

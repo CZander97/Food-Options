@@ -120,7 +120,15 @@ function listItem(text) {
 
 function showList() {
   const items = shoppingList(week, recipes);
-  $("list").replaceChildren(...items.map(listItem));
+  $("list").replaceChildren(
+    ...bySection(items).flatMap(([name, found]) => {
+      const title = document.createElement("h3");
+      title.textContent = name;
+      const list = document.createElement("ul");
+      list.replaceChildren(...found.map(listItem));
+      return [title, list];
+    })
+  );
   $("empty").hidden = items.length > 0;
   $("copy-list").disabled = items.length === 0;
   showAverage();
@@ -146,7 +154,10 @@ function say(message) {
   timer = setTimeout(() => ($("status").textContent = ""), 4000);
 }
 
-$("copy-list").addEventListener("click", () => copy(shoppingList(week, recipes).join("\n"), "Shopping list"));
+$("copy-list").addEventListener("click", () => {
+  const sections = bySection(shoppingList(week, recipes));
+  copy(sections.map(([name, found]) => [name.toUpperCase(), ...found].join("\n")).join("\n\n"), "Shopping list");
+});
 $("copy-week").addEventListener("click", () => copy(DAYS.map((d, i) => `${d}: ${week[i]}`).join("\n"), "Week plan"));
 // The dialog's own box is covered by its content, so a click landing on it is a click outside.
 $("picker").addEventListener("click", (e) => e.target === $("picker") && $("picker").close());

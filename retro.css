@@ -27,14 +27,66 @@ h1, h2, p { margin: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 :focus-visible { outline: 3px solid var(--mustard); outline-offset: 3px; }
 
-/* Home: a 1950s space comic cover. The drawing fills the screen, and its rays and stars run on past the edges. */
-html:has(.home) { background: #150e22 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Ccircle cx='168' cy='175' r='1' fill='%23ffe9a8'/%3E%3Ccircle cx='73' cy='167' r='1' fill='%239fdcff'/%3E%3Ccircle cx='92' cy='239' r='0.7' fill='%239fdcff'/%3E%3Ccircle cx='252' cy='96' r='1' fill='%23fff'/%3E%3Ccircle cx='138' cy='253' r='0.7' fill='%23fff'/%3E%3Ccircle cx='217' cy='95' r='1.6' fill='%23ffe9a8'/%3E%3Ccircle cx='180' cy='23' r='1.6' fill='%23fff'/%3E%3Ccircle cx='160' cy='202' r='1.6' fill='%23ffe9a8'/%3E%3Ccircle cx='162' cy='144' r='1' fill='%23fff'/%3E%3Ccircle cx='53' cy='43' r='1.6' fill='%23fff'/%3E%3Ccircle cx='59' cy='197' r='0.7' fill='%23fff'/%3E%3Ccircle cx='255' cy='123' r='0.7' fill='%23fff'/%3E%3Ccircle cx='16' cy='231' r='0.7' fill='%23fff'/%3E%3Ccircle cx='84' cy='250' r='0.7' fill='%239fdcff'/%3E%3Ccircle cx='52' cy='143' r='0.7' fill='%239fdcff'/%3E%3Ccircle cx='122' cy='92' r='1.6' fill='%23fff'/%3E%3Ccircle cx='154' cy='55' r='0.7' fill='%23ffe9a8'/%3E%3Ccircle cx='3' cy='92' r='1.6' fill='%23ffe9a8'/%3E%3Ccircle cx='222' cy='107' r='0.7' fill='%23ffe9a8'/%3E%3Ccircle cx='249' cy='12' r='1' fill='%23fff'/%3E%3Ccircle cx='78' cy='142' r='1' fill='%23ffe9a8'/%3E%3Ccircle cx='248' cy='93' r='0.7' fill='%239fdcff'/%3E%3Ccircle cx='107' cy='211' r='1' fill='%239fdcff'/%3E%3Ccircle cx='39' cy='43' r='1.6' fill='%239fdcff'/%3E%3Ccircle cx='248' cy='53' r='0.7' fill='%23fff'/%3E%3Ccircle cx='92' cy='213' r='0.7' fill='%239fdcff'/%3E%3Ccircle cx='30' cy='86' r='0.7' fill='%23ffe9a8'/%3E%3Ccircle cx='164' cy='227' r='1.6' fill='%239fdcff'/%3E%3Ccircle cx='113' cy='253' r='0.7' fill='%239fdcff'/%3E%3Ccircle cx='77' cy='125' r='1.6' fill='%239fdcff'/%3E%3Ccircle cx='249' cy='221' r='0.7' fill='%23ffe9a8'/%3E%3Ccircle cx='192' cy='254' r='1' fill='%239fdcff'/%3E%3Ccircle cx='67' cy='109' r='0.7' fill='%23ffe9a8'/%3E%3Ccircle cx='244' cy='254' r='1' fill='%239fdcff'/%3E%3Ccircle cx='240' cy='76' r='0.7' fill='%239fdcff'/%3E%3Ccircle cx='9' cy='34' r='1.6' fill='%23fff'/%3E%3Ccircle cx='78' cy='13' r='0.7' fill='%239fdcff'/%3E%3Ccircle cx='6' cy='125' r='1' fill='%23fff'/%3E%3Ccircle cx='242' cy='124' r='0.7' fill='%23fff'/%3E%3Ccircle cx='128' cy='71' r='0.7' fill='%23ffe9a8'/%3E%3Ccircle cx='78' cy='129' r='1.6' fill='%23fff'/%3E%3Ccircle cx='7' cy='197' r='0.7' fill='%23ffe9a8'/%3E%3Ccircle cx='75' cy='139' r='1' fill='%23ffe9a8'/%3E%3Ccircle cx='190' cy='138' r='0.7' fill='%239fdcff'/%3E%3Ccircle cx='92' cy='95' r='0.7' fill='%23fff'/%3E%3Ccircle cx='3' cy='67' r='1.6' fill='%23fff'/%3E%3C/svg%3E"); }
-.home { height: 100vh; height: 100svh; padding: 0; overflow: hidden; }
-.cover { display: block; width: 100%; height: 100%; overflow: visible; font-family: Bangers, Impact, "Arial Narrow", sans-serif; }
-.cover a { cursor: pointer; transform-box: fill-box; transform-origin: center; transition: transform .15s ease-out; }
-.cover a:active { transform: scale(.96); }
-.cover a:focus-visible { outline: none; }
-.cover a:focus-visible .panel { stroke: #3db7e4; stroke-width: 7; }
+/* Home: neumorphism. Soft surfaces, lit from the top left. Raised parts can be pressed. */
+/* Lava lamp blobs: each has a soft edge and a hint of a rim, over a slanted pastel fade. */
+html:has(.home) {
+  background:
+    linear-gradient(rgb(247 245 252 / .58) 0 0), /* Softens everything below. Raise the last number for paler. */
+    radial-gradient(ellipse 46vmax 34vmax at 96% 4%, #ffd34e 0 38%, #ffb35c 52%, transparent 74%),
+    radial-gradient(ellipse 30vmax 38vmax at -4% 34%, #ff7fb6 0 34%, #ffa3c4 52%, transparent 76%),
+    radial-gradient(ellipse 34vmax 26vmax at 104% 56%, #8f86ff 0 32%, #b9a8ff 52%, transparent 76%),
+    radial-gradient(ellipse 48vmax 30vmax at 12% 104%, #3fd6c1 0 36%, #8ce8cf 54%, transparent 76%),
+    radial-gradient(ellipse 22vmax 16vmax at 84% 102%, #ffe27a 0 30%, transparent 74%),
+    linear-gradient(155deg, #ffe3d1, #ffc9e4 38%, #d5c8ff 66%, #bdeef5)
+    #dff2f9 no-repeat;
+}
+.home {
+  --lit: rgb(255 255 255 / .75);
+  --dim: rgb(74 48 130 / .38);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(20px, 5vh, 52px);
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 28px max(26px, 50% - 400px);
+  color: #2a2f63;
+  font: 600 1rem/1.1 Outfit, ui-rounded, "Segoe UI", system-ui, sans-serif;
+}
+.home h1 { font-size: clamp(2.4rem, 12.5vw, 4.2rem); font-weight: 600; line-height: 1; letter-spacing: -.02em; text-align: center; }
+.home nav { display: grid; gap: clamp(24px, 4vh, 36px); }
+.home a {
+  position: relative;
+  display: grid;
+  grid-template: "dial dial" 1fr "label arrow" auto / 1fr auto;
+  gap: clamp(16px, 3.5vh, 40px) 12px;
+  align-items: end;
+  padding: clamp(18px, 3.2vh, 30px) 26px;
+  border-radius: 36px;
+  /* Each button's own color: its face, and the light and shadow in its hollows. */
+  --face: #12818c;
+  --glow: #2fa9b2;
+  --hollow: #095660;
+  --sunken: inset 5px 5px 11px var(--hollow), inset -5px -5px 11px var(--glow);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--face), #fff 10%), var(--face));
+  box-shadow: -8px -8px 18px var(--lit), 10px 10px 24px var(--dim), inset 2px 2px 3px var(--glow), inset -2px -2px 4px var(--hollow);
+  color: #fff;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow .15s ease-out;
+}
+.home a + a { --face: #d64f33; --glow: #f58268; --hollow: #982f19; }
+.home a:active { background: var(--face); box-shadow: var(--sunken); }
+.home a:focus-visible { outline-color: #2a2f63; }
+.home svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.home .art { position: absolute; top: clamp(12px, 2.6vh, 26px); right: 22px; width: clamp(112px, 18vh, 158px); stroke: none; filter: drop-shadow(-1px -1px 2px var(--glow)) drop-shadow(4px 6px 5px var(--hollow)); }
+/* A raised cap sitting in a sunken ring. */
+.dial { grid-area: dial; display: grid; place-items: center; width: clamp(84px, 14vh, 124px); aspect-ratio: 1; border-radius: 50%; box-shadow: var(--sunken); color: #2a2f63; }
+.dial svg { box-sizing: border-box; width: 70%; padding: 16%; border-radius: 50%; background: linear-gradient(145deg, #ffdc7d, #f5b52e); box-shadow: -2px -2px 5px var(--glow), 4px 5px 9px var(--hollow), inset 2px 2px 3px #fff0c2; }
+.label { grid-area: label; font-size: clamp(1.5rem, 7vw, 1.9rem); }
+.arrow { grid-area: arrow; box-sizing: border-box; width: 52px; padding: 14px; border-radius: 50%; box-shadow: var(--sunken); transition: translate .15s ease-out; }
+@media (min-aspect-ratio: 1/1) { .home nav { grid-template-columns: 1fr 1fr; } }
+@media (prefers-contrast: more) { .home a { border: 2px solid #2a2f63; } }
 
 /* Restaurant selector */
 .bar { display: flex; justify-content: space-between; min-height: 48px; padding-top: 12px; }
@@ -177,14 +229,15 @@ html:has(.home) { background: #150e22 url("data:image/svg+xml,%3Csvg xmlns='http
 #likes-list a { display: block; padding-top: 8px; color: inherit; font-size: 1.05rem; font-weight: 700; }
 
 /* Solid behind the small print, so stars don't run through the words. */
-footer { margin: 32px -8px 0; padding: 8px; border-radius: 10px; background: var(--teal); font-size: .85rem; }
-footer p + p { margin-top: 6px; }
+footer { margin-top: 24px; font-size: .85rem; text-align: center; }
+summary { width: fit-content; margin: 0 auto; padding: 10px; border-radius: 10px; background: var(--teal); cursor: pointer; }
+footer p { padding: 4px 8px; border-radius: 10px; background: var(--teal); }
 footer a { color: inherit; }
 
 @media (hover: hover) {
-  .cover a:hover:not(:active) { transform: scale(1.03) rotate(-1deg); }
+  .home a:hover:not(:active) .arrow { translate: 4px 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .button, .round, .place, .cover a { transition: none; }
+  .button, .round, .place, .home a, .arrow { transition: none; }
 }
