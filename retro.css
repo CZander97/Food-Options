@@ -83,6 +83,27 @@ html:has(.home) { background: #150e22 url("data:image/svg+xml,%3Csvg xmlns='http
 .card { background: var(--cream); color: var(--ink); border-radius: 10px; box-shadow: 6px 7px 0 var(--ink); }
 .message { display: grid; gap: 20px; justify-items: center; margin-top: 30px; padding: 30px 24px; text-align: center; }
 
+#start { display: grid; gap: 22px; justify-items: center; }
+#zip-form { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; }
+#zip-form label { width: 100%; font-weight: 700; }
+#zip { width: 6.5em; min-height: 48px; padding: 6px; border: 3px solid var(--ink); border-radius: 8px; background: #fffaf0; color: var(--ink); font: 700 1.15rem Futura, "Century Gothic", "Trebuchet MS", sans-serif; text-align: center; }
+#zip:focus-visible { outline-color: var(--teal); }
+
+#filter { padding: 24px 14px; }
+#filter fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+#filter legend { margin: 0 auto 16px; color: var(--red); font: 400 1.35rem/1.2 var(--sign); }
+#filter-types { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 7px; }
+#filter-types label { position: relative; display: flex; align-items: center; min-height: 44px; padding: 4px 11px; border: 3px solid var(--ink); border-radius: 22px; background: #fffaf0; font-size: .88rem; font-weight: 700; cursor: pointer; }
+#filter-types label:has(:checked) { background: var(--mustard); }
+/* The tick keeps its space when it's off, so the choices don't move under your finger. */
+#filter-types label::before { content: "✓"; margin-right: 5px; visibility: hidden; }
+#filter-types label:has(:checked)::before { visibility: visible; }
+#filter-types label:has(:focus-visible) { outline: 3px solid var(--teal); outline-offset: 2px; }
+/* The whole pill is the checkbox. */
+#filter-types input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+#filter-done { position: sticky; bottom: 14px; }
+#filter-done:disabled { background: #8d8175; cursor: default; }
+
 #deck { position: relative; height: clamp(330px, 62svh, 540px); margin-top: 20px; }
 /* Each restaurant is a matchbook, with a striker strip along the bottom. */
 .place {

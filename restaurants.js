@@ -1,7 +1,9 @@
 const SEARCH_URL = "https://overpass-api.de/api/interpreter";
+const ZIP_URL = "https://api.zippopotam.us/us/";
 const METERS_PER_MILE = 1609;
+const MAX_DOWNLOAD = 6e6;
 const SAVED = "restaurant-likes";
-const PHOTOS = "restaurant-photos";
+const PHOTOS = "restaurant-photos-2";
 // The free page reader allows 20 pages a minute: 4 at once to start, then one every 4 seconds.
 const READER = "https://r.jina.ai/";
 const READER_BURST = 4;
@@ -10,7 +12,10 @@ const PHOTOS_AHEAD = 12;
 const SWIPE_DISTANCE = 90;
 
 const $ = (id) => document.getElementById(id);
+// Everything found and not swiped yet, in random order. The deck is the part of it that passes the filter.
+let pool = [];
 let deck = [];
+let unselected = new Set(); // Food types turned off in the filter.
 let likes = load(SAVED, []);
 let photos = load(PHOTOS, {});
 let searches = 0;
@@ -25,12 +30,12 @@ function save(key, value) {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function showMessage(text, button) {
+function showMessage(text, canStart = false) {
   $("message-text").textContent = text;
-  $("find").textContent = button || "";
-  $("find").hidden = !button;
+  $("start").hidden = !canStart;
   $("message").hidden = false;
-  $("swiper").hidden = true;
+  $("swiper").hidden = $("filter").hidden = true;
+  $("filter-button").hidden = !canStart || !pool.length;
 }
 
 function locate() {
@@ -49,7 +54,43 @@ function locate() {
   });
 }
 
-async function search(here, miles) {
+async function locateZip(zip) {
+  let res, data;
+  try {
+    res = await fetch(ZIP_URL + zip, { signal: AbortSignal.timeout(10000) });
+    data = await res.json();
+  } catch {
+    throw new Error("The ZIP code lookup is offline. Wait a minute, then try again.");
+  }
+  const spot = data.places?.[0];
+  if (res.status === 404 || (res.ok && !spot?.latitude)) throw new Error(`ZIP code ${zip} was not found. Check the numbers.`);
+  if (!res.ok) throw new Error("The ZIP code lookup is busy. Wait a minute, then try again.");
+  return { lat: Number(spot.latitude), lon: Number(spot.longitude) };
+}
+
+// Overture lists far more restaurants, but its squares are huge in dense cities, where OpenStreetMap is thorough.
+async function search(here) {
+  try {
+    const places = await searchOverture(here);
+    if (places) return places;
+  } catch (err) {
+    console.warn("Overture search failed, using OpenStreetMap", err);
+  }
+  const places = await searchOpenStreetMap(here, 3);
+  return places.length < 15 ? searchOpenStreetMap(here, 10) : places;
+}
+
+async function searchOverture(here) {
+  const map = await openOverture(AbortSignal.timeout(20000));
+  const within = async (miles) => {
+    const plan = await map.plan(here, miles);
+    return plan.bytes > MAX_DOWNLOAD ? null : overturePlaces(await map.read(plan), here, miles);
+  };
+  const places = (await within(5)) || (await within(3));
+  return places && places.length < 15 ? (await within(10)) || places : places;
+}
+
+async function searchOpenStreetMap(here, miles) {
   // Three decimals is about a city block: close enough to search, without sending an exact address.
   const spot = `${here.lat.toFixed(3)},${here.lon.toFixed(3)}`;
   // shortcut: at most 1000 places, picked by the server; use a smaller circle if a big city needs all of them.
@@ -70,20 +111,25 @@ async function search(here, miles) {
   return toPlaces(data.elements, here);
 }
 
-async function find() {
+async function find(zip) {
+  pool = [];
+  unselected.clear();
+  $("filter-button").textContent = "Filter";
   try {
-    showMessage("Finding your location…");
-    const here = await locate();
+    showMessage(zip ? `Finding ZIP code ${zip}…` : "Finding your location…");
+    const here = await (zip ? locateZip(zip) : locate());
     showMessage("Looking for restaurants…");
-    let places = await search(here, 3);
-    if (places.length < 15) places = await search(here, 10);
-    if (!places.length) return showMessage("No restaurants found within 10 miles.", "Try again");
-    deck = shuffle(places.filter((p) => !likes.some((l) => l.id === p.id)));
+    const places = await search(here);
+    if (!places.length) return showMessage("No restaurants found within 10 miles.", true);
+    pool = shuffle(places.filter((p) => !likes.some((l) => samePlace(l, p))));
+    deck = [...pool];
     showMessage("Finding photos…");
-    await findPhotos(deck, ++searches);
+    for (const place of pool) if (place.photo === undefined && !place.file && place.id in photos) place.photo = photos[place.id];
+    keepPhotosReady(++searches);
+    await firstPhotos();
     showDeck();
   } catch (err) {
-    showMessage(err.message, "Try again");
+    showMessage(err.message, true);
   }
 }
 
@@ -95,62 +141,72 @@ function shuffle(list) {
   return list;
 }
 
-// Starts the photo search. Resolves once a few photos are ready, or after 7 seconds.
-async function findPhotos(places, search) {
-  for (const place of places) if (place.id in photos) place.photo = photos[place.id];
-  const started = (async () => {
-    await findChainPhotos(places).catch(() => {});
-    readWebsites(search);
-    const waiting = () => deck.some((p) => p.website && p.photo === undefined);
-    while (waiting() && deck.filter((p) => p.photo && !p.photo.chain).length < 2) await sleep(200);
-  })();
-  await Promise.race([started, sleep(7000)]);
+// Waits until the first two cards have a photo or are known to have none. 7 seconds at most.
+async function firstPhotos() {
+  const waiting = () => deck.slice(0, 2).some((p) => !p.looked || (p.website && p.photo === undefined));
+  for (let i = 0; i < 35 && waiting(); i++) await sleep(200);
 }
 
-// Chains: a freely licensed photo of one of their locations, from Wikimedia Commons.
+// Chains: a freely licensed photo of one of their locations, from Wikimedia Commons. 50 places at most.
 async function findChainPhotos(places) {
-  const chains = places.filter((p) => /^Q\d+$/.test(p.brand) && !p.photo).slice(0, 50);
+  const chains = places.filter((p) => p.photo === undefined);
   if (!chains.length) return;
   const get = async (url, params) => {
     const res = await fetch(`${url}?${new URLSearchParams({ format: "json", origin: "*", ...params })}`, { signal: AbortSignal.timeout(6000) });
     return res.json();
   };
-  const brands = await get("https://query.wikidata.org/sparql", {
-    query: `SELECT ?b ?i WHERE { VALUES ?b { ${chains.map((p) => "wd:" + p.brand).join(" ")} } ?b wdt:P18 ?i }`,
+  // Wikidata items with one of these names that are a restaurant chain, fast food chain or fast food restaurant.
+  // All names are tried, because the map doesn't mark every chain.
+  const chosen = (p) => p.file || CHAIN_PHOTOS[nameKey(p.name)];
+  const names = [...new Set(chains.filter((p) => !chosen(p)).flatMap((p) => p.names))].map((name) => JSON.stringify(name) + "@en");
+  const found = await get("https://query.wikidata.org/sparql", {
+    query: `SELECT ?n ?i WHERE { VALUES ?n { ${names.join(" ")} } VALUES ?t { wd:Q18534542 wd:Q18509232 wd:Q1251750 }
+      ?b rdfs:label|skos:altLabel ?n ; wdt:P18 ?i ; wdt:P31/wdt:P279* ?t }`,
   });
+  const letters = (text) => plain(text).replace(/[^a-z0-9]/g, "");
   const files = new Map(
-    brands.results.bindings
-      .map(({ b, i }) => [b.value.split("/").pop(), "File:" + decodeURIComponent(i.value.split("/").pop())])
-      .filter(([, file]) => !/headquarter|\bhq\b|corporate|office/i.test(file))
+    found.results.bindings
+      .map(({ n, i }) => [n.value, "File:" + decodeURIComponent(i.value.split("/").pop())])
+      // The file has to be named after the chain, and not show its headquarters.
+      .filter(([name, file]) => letters(file).includes(letters(name).slice(0, 4)) && !/headquarter|\bhq\b|corporate|office|lobby/i.test(file))
   );
-  if (!files.size) return;
+  for (const place of chains) place.file = chosen(place) || files.get(place.names.find((name) => files.has(name)));
+  const titles = [...new Set(chains.map((p) => p.file).filter(Boolean))];
+  if (!titles.length) return;
   const { query } = await get("https://commons.wikimedia.org/w/api.php", {
     action: "query", formatversion: "2", prop: "imageinfo", iiprop: "url|extmetadata",
-    iiextmetadatafilter: "Artist|LicenseShortName", iiurlwidth: "800", titles: [...new Set(files.values())].join("|"),
+    iiextmetadatafilter: "Artist|LicenseShortName", iiurlwidth: "800", titles: titles.join("|"),
   });
   for (const place of chains) {
-    const info = query.pages.find((page) => page.title === files.get(place.brand))?.imageinfo?.[0];
+    const info = place.file && query.pages.find((page) => page.title === place.file)?.imageinfo?.[0];
     if (!info) continue;
     // The author's name arrives as HTML. Keep only its text.
     const html = info.extmetadata.Artist?.value || "";
     const artist = new DOMParser().parseFromString(html, "text/html").body.textContent.trim().slice(0, 24) || "Unknown author";
     place.photo = {
       url: info.thumburl,
-      credit: `Another location. By ${artist}, ${info.extmetadata.LicenseShortName?.value || "see license"}`,
+      credit: `${place.file === "File:Greenfield Carnegie Library.jpg" ? "" : "Another location. "}By ${artist}, ${info.extmetadata.LicenseShortName?.value || "see license"}`,
       link: info.descriptionurl,
-      chain: true,
     };
   }
 }
 
-// Works through the deck slowly enough for the free page reader, keeping a dozen photos ready.
-async function readWebsites(search) {
-  for (let turn = 0; search === searches; turn++) {
-    const ready = deck.filter((p) => p.photo && !p.photo.chain).length;
-    const next = deck.find((p) => p.website && p.photo === undefined && !p.asked);
-    if (!next) return;
-    if (ready < PHOTOS_AHEAD) readWebsite(next);
-    if (turn >= READER_BURST - 1) await sleep(READER_GAP);
+// Looks up photos for the next dozen cards, slowly enough for the free page reader. Runs until the next search.
+async function keepPhotosReady(search) {
+  let read = 0;
+  while (search === searches) {
+    const soon = deck.slice(0, PHOTOS_AHEAD);
+    if (soon.some((p) => !p.looked)) {
+      const batch = deck.filter((p) => !p.looked).slice(0, 50);
+      await findChainPhotos(batch).catch(() => {});
+      for (const place of batch) {
+        place.looked = true;
+        photoArrived(place);
+      }
+    }
+    const next = soon.find((p) => p.website && p.photo === undefined && !p.asked);
+    if (next) readWebsite(next);
+    await sleep(next && ++read >= READER_BURST ? READER_GAP : 200);
   }
 }
 
@@ -158,16 +214,18 @@ async function readWebsite(place) {
   place.asked = true;
   try {
     const res = await fetch(READER + place.website, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
-    if (!res.ok) return;
+    if (!res.ok) throw new Error(`Page reader answered ${res.status}`);
     const { data } = await res.json();
-    place.photo = null;
+    let photo = null;
     for (const url of photoCandidates(data, place.name)) {
       if (!(await isPhoto(url))) continue;
-      place.photo = { url, credit: "Photo from the restaurant's website", link: place.website };
+      photo = { url, credit: "Photo from the restaurant's website", link: place.website };
       break;
     }
+    place.photo = photo;
   } catch {
-    return; // Slow or blocked website. It gets another chance next visit.
+    place.photo = null; // Slow or blocked website. Not saved, so it gets another chance next visit.
+    return;
   }
   photos[place.id] = place.photo;
   save(PHOTOS, photos);
@@ -187,41 +245,26 @@ function isPhoto(url) {
 }
 
 function photoArrived(place) {
-  if ($("swiper").hidden) return;
-  if (place === deck[0]) {
-    const card = $("deck").querySelector(".place:not(.gone, [inert])");
-    showPhoto(card, place);
-  } else if (deck[1] && !deck[1].photo) showCards();
-}
-
-// Moves the best next place to this position: its own photo first, then a chain photo.
-function bringForward(position) {
-  const later = deck.slice(position);
-  const best = later.find((p) => p.photo && !p.photo.chain) || later.find((p) => p.photo);
-  if (!best || (deck[position].photo && !deck[position].photo.chain)) return;
-  deck.splice(deck.indexOf(best), 1);
-  deck.splice(position, 0, best);
+  const card = [...$("deck").querySelectorAll(".place:not(.gone)")].find((c) => c.place === place);
+  if (card) showPhoto(card, place);
 }
 
 function showDeck() {
-  if (!deck.length) return showMessage("That's every place nearby.", "Start over");
-  if ($("swiper").hidden) {
-    $("deck").replaceChildren();
-    bringForward(0);
-  }
-  $("message").hidden = true;
-  $("swiper").hidden = false;
+  if (!deck.length) return showMessage(pool.length ? "That's every place with those food types. Tap Filter to pick others." : "That's every place nearby.", true);
+  if ($("swiper").hidden) $("deck").replaceChildren();
+  $("message").hidden = $("filter").hidden = true;
+  $("swiper").hidden = $("filter-button").hidden = false;
+  $("filter-button").setAttribute("aria-expanded", "false");
   showCards();
   $("now").textContent = `${deck[0].name}, ${deck[0].kind}, ${distance(deck[0])}`;
 }
 
 // Two cards: the current one, and the next one waiting under it. Cards flying away finish on their own.
 function showCards() {
-  if (deck.length > 1) bringForward(1);
-  const wanted = deck.slice(0, 2);
+  const showing = deck.slice(0, 2);
   const cards = [...$("deck").querySelectorAll(".place:not(.gone)")];
-  for (const card of cards) if (!wanted.includes(card.place)) card.remove();
-  const [top, next] = wanted.map((place) => cards.find((card) => card.place === place) || makeCard(place));
+  for (const card of cards) if (!showing.includes(card.place)) card.remove();
+  const [top, next] = showing.map((place) => cards.find((card) => card.place === place) || makeCard(place));
   top.inert = false;
   if (!top.isConnected) $("deck").prepend(top);
   if (next) {
@@ -243,11 +286,14 @@ function makeCard(place) {
   card.querySelector(".where").textContent = [distance(place), place.address].filter(Boolean).join(" · ");
   card.querySelector(".more").href = mapsLink(place);
   card.addEventListener("pointerdown", drag);
-  if (place.photo) showPhoto(card, place);
+  showPhoto(card, place);
   return card;
 }
 
+// An example photo of the food type stands in until a real photo arrives, or for good if there is none.
 function showPhoto(card, place) {
+  const photo = place.photo || examplePhoto(place);
+  if (card.querySelector(".screen img")?.src === photo.url) return;
   const img = new Image();
   const credit = card.querySelector(".credit");
   img.alt = "";
@@ -256,14 +302,17 @@ function showPhoto(card, place) {
   img.onerror = () => {
     img.remove();
     credit.textContent = "";
-    place.photo = undefined;
+    if (place.photo !== photo) return;
+    place.photo = null;
     delete photos[place.id];
     save(PHOTOS, photos);
+    showPhoto(card, place);
   };
-  img.src = place.photo.url;
+  img.src = photo.url;
+  card.querySelector(".screen img")?.remove();
   card.querySelector(".screen").append(img);
-  credit.textContent = place.photo.credit;
-  credit.href = place.photo.link;
+  credit.textContent = photo.credit;
+  credit.href = photo.link;
 }
 
 function drag(down) {
@@ -300,6 +349,7 @@ function swipe(liked) {
   if ($("swiper").hidden) return;
   const card = $("deck").querySelector(".place:not(.gone, [inert])");
   const place = deck.shift();
+  pool.splice(pool.indexOf(place), 1);
   card.classList.add("gone");
   card.inert = true;
   card.style.setProperty(liked ? "--yes" : "--no", 1);
@@ -312,6 +362,39 @@ function swipe(liked) {
     showLikes();
   }
   showDeck();
+}
+
+function openFilter() {
+  const counts = new Map();
+  for (const place of pool) for (const type of foodTypes(place)) counts.set(type, (counts.get(type) || 0) + 1);
+  $("filter-types").replaceChildren(
+    ...[...counts].sort(([a], [b]) => a.localeCompare(b)).map(([type, count]) => {
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = !unselected.has(type);
+      box.addEventListener("change", () => {
+        unselected[box.checked ? "delete" : "add"](type);
+        applyFilter();
+      });
+      const label = document.createElement("label");
+      label.append(box, `${type} (${count})`);
+      return label;
+    })
+  );
+  applyFilter();
+  $("swiper").hidden = $("message").hidden = true;
+  $("filter").hidden = false;
+  $("filter-button").setAttribute("aria-expanded", "true");
+}
+
+function applyFilter() {
+  deck = pool.filter((place) => foodTypes(place).some((type) => !unselected.has(type)));
+  const all = $("filter-types").querySelectorAll("input").length;
+  const on = $("filter-types").querySelectorAll(":checked").length;
+  $("filter-button").textContent = on < all ? `Filter (${on})` : "Filter";
+  $("filter-all").textContent = on < all ? "Select all" : "Unselect all";
+  $("filter-done").disabled = !on;
+  $("filter-done").textContent = !on ? "Pick a food type" : deck.length === 1 ? "Show 1 place" : `Show ${deck.length} places`;
 }
 
 function showLikes() {
@@ -332,7 +415,18 @@ function showLikes() {
   );
 }
 
-$("find").addEventListener("click", find);
+$("find").addEventListener("click", () => find());
+$("zip-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  find($("zip").value);
+});
+$("filter-button").addEventListener("click", () => ($("filter").hidden ? openFilter() : showDeck()));
+$("filter-done").addEventListener("click", showDeck);
+$("filter-all").addEventListener("click", () => {
+  if ($("filter-types").querySelector("input:not(:checked)")) unselected.clear();
+  else for (const place of pool) for (const type of foodTypes(place)) unselected.add(type);
+  openFilter();
+});
 $("like").addEventListener("click", () => swipe(true));
 $("nope").addEventListener("click", () => swipe(false));
 document.addEventListener("keydown", (e) => {
@@ -347,3 +441,4 @@ $("clear-likes").addEventListener("click", () => {
   showLikes();
 });
 showLikes();
+try { localStorage.removeItem("restaurant-photos"); } catch {} // Photos saved by an older version, with some logos.

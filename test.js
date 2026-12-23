@@ -1,6 +1,7 @@
 // Run with: node test.js
 const assert = require("node:assert");
-const { parseCSV, slug, toRecipes, shoppingList, averageStars, milesBetween, toPlaces, mapsLink, photoCandidates } = require("./logic.js");
+const { parseCSV, slug, toRecipes, shoppingList, averageStars, milesBetween, toPlaces, overturePlaces, samePlace, foodTypes, FOOD_TYPES, examplePhoto, mapsLink, photoCandidates } = require("./logic.js");
+const { tileId, decodeTile, tilesAround } = require("./overture.js");
 
 assert.deepEqual(parseCSV('a,"b, ""c""\nd"\r\ne,f'), [["a", 'b, "c"\nd'], ["e", "f"]]);
 assert.equal(slug("Tacos (Beef)"), "tacos-beef");
@@ -38,6 +39,73 @@ const places = toPlaces([
 assert.deepEqual(places.map((p) => [p.id, p.kind, p.emoji]), [["node/3", "Restaurant", "🍽️"], ["node/2", "Burger, hot dog", "🍔"], ["node/4", "Restaurant", "🍕"]]);
 assert.ok(mapsLink(places[0]).endsWith("query=Joe%20%26%20Co%205%20Main%20St%2C%20Town"));
 assert.ok(mapsLink(places[1]).endsWith("query=burger%20hut%2040.01%2C-83"));
+
+const point = (name, hierarchy, more = {}) => {
+  const fields = { "@name": name, id: name, taxonomy: JSON.stringify({ primary: hierarchy.at(-1), hierarchy: ["food_and_drink", ...hierarchy] }), confidence: 0.99, sources: '[{"property":"","dataset":"meta"}]', addresses: `[{"freeform":"${name.length} ${name} St"}]`, ...more };
+  return { lat: 40.01, lon: -83, get: (field) => fields[field], ...more.at };
+};
+const found = overturePlaces([
+  point("Papa Johns", ["restaurant", "pizza_restaurant"], { websites: '["https://papajohns.com"]', addresses: '[{"freeform":"1 Main St","locality":"Town"}]', brand: '{"names":{"primary":"Papa John\'s Pizza"}}' }),
+  point("Papa John's Pizza", ["restaurant", "pizza_restaurant"], { at: { lat: 40.02 } }),
+  point("Wing Bar", ["alcoholic_beverage_venue", "bar", "sports_bar"], { at: { lat: 40.03 } }),
+  point("Subs", ["casual_eatery", "sandwich_shop"], { at: { lat: 40.04 } }),
+  point("Donuts", ["casual_eatery", "dessert_shop", "donut_shop"]),
+  point("Beans", ["non_alcoholic_beverage_venue", "coffee_shop"]),
+  point("Gone", ["restaurant"], { operating_status: "permanently_closed" }),
+  point("Doubtful", ["restaurant"], { confidence: 0.4 }),
+  point("H&N Management Inc", ["restaurant"]),
+  point("Far", ["restaurant"], { at: { lat: 41 } }),
+  { lat: 40, lon: -83, get: () => undefined },
+], here, 5);
+assert.deepEqual(found.map((p) => [p.name, p.kind, p.emoji]), [["Papa Johns", "Pizza", "🍕"], ["Wing Bar", "Sports bar", "🍽️"], ["Subs", "Sandwich shop", "🥪"]]);
+const from = (dataset) => ({ sources: JSON.stringify([{ property: "", dataset }]) });
+const at = (street) => ({ addresses: JSON.stringify([{ freeform: street }]) });
+const phone = { phones: '["+15551234567"]' };
+const names = (points) => overturePlaces(points, here, 5).map((p) => p.name).sort();
+// Replaced restaurants, a second name for one restaurant, and things that aren't restaurants.
+assert.deepEqual(names([
+  point("Old Steakhouse", ["restaurant"], { ...from("Microsoft"), ...at("1585 North State Street") }),
+  point("New Italian", ["restaurant"], at("1585 N. State St")),
+  point("Mall Tacos", ["restaurant"], at("1585 N State St Suite 4")),
+  point("Mall Tacos and Wings", ["restaurant"], { ...at("1585 N State St"), confidence: 0.8 }),
+  point("Tavern", ["restaurant"], { ...phone, ...at("9 Elm St") }),
+  point("Ro's Bar", ["restaurant"], { ...phone, confidence: 0.9, ...at("11 Elm St") }),
+  point("Stale", ["restaurant"], from("Foursquare")),
+  point("Shaky", ["restaurant"], { ...from("BrightQuery"), confidence: 0.92 }),
+  point("Solid", ["restaurant"], { ...from("BrightQuery"), confidence: 0.95 }),
+  point("No Address", ["restaurant"], { addresses: undefined }),
+  point("Smoothie Queen", ["casual_eatery", "fast_food_restaurant"]),
+  point("El Mariachi LLC", ["restaurant", "mexican_restaurant"]),
+]), ["El Mariachi", "Mall Tacos", "New Italian", "Solid", "Tavern"]);
+// Corrections beat the map data, but only in their own ZIP code.
+const zip = (postcode) => ({ addresses: JSON.stringify([{ freeform: "1 Oak St", postcode }]) });
+assert.deepEqual(names([point("Indy Gyros", ["restaurant"], { ...from("Foursquare"), ...zip("46140-1234") }), point("Atomic Wings", ["restaurant"], zip("46140"))]), ["Indy Gyros"]);
+assert.deepEqual(names([point("Indy Gyros", ["restaurant"], { ...from("Foursquare"), ...zip("43215") }), point("Atomic Wings", ["restaurant"], zip("43215"))]), ["Atomic Wings"]);
+assert.equal(found[0].address, "1 Main St, Town");
+assert.equal(found[0].website, "https://papajohns.com");
+assert.deepEqual(found[0].names, ["Papa Johns", "Papa John's Pizza"]);
+assert.ok(samePlace(places[0], { name: "joe & co.", lat: 40.002, lon: -83 }));
+assert.ok(samePlace(places[0], { name: "Joe & Company", lat: 40.001, lon: -83 }));
+assert.ok(!samePlace(places[0], { name: "Joe & Co", lat: 40.1, lon: -83 }));
+assert.ok(!samePlace(places[0], { name: "Suburban Pizza", lat: 40.001, lon: -83 }));
+
+const types = (name, kind) => foodTypes({ name, kind });
+assert.deepEqual(types("Taco Bell", "Fast food"), ["Mexican", "Fast food"]);
+assert.deepEqual(types("Buffalo Wild Wings", "Sports bar"), ["Chicken & wings", "Bar & grill"]);
+assert.deepEqual(types("Steak 'n Shake", "Burger"), ["Burgers"]);
+assert.deepEqual(types("Indiana Grill", "Restaurant"), ["American & other"]);
+assert.deepEqual(types("Greek's Pizzeria", "Pizza"), ["Pizza"]);
+// Every food type has an example photo.
+for (const kind of [...FOOD_TYPES.map(([type]) => type), "Restaurant"]) assert.match(examplePhoto({ name: "", kind }).url, /\.jpg\?width=960$/, kind);
+assert.match(examplePhoto({ name: "Don Rigo Mexican Bar & Grill", kind: "Mexican" }).url, /Tacos/);
+
+// Square numbers from the PMTiles specification.
+assert.deepEqual([[0, 0, 0], [1, 0, 0], [1, 0, 1], [1, 1, 1], [1, 1, 0], [2, 0, 0], [12, 3423, 1763]].map((t) => tileId(...t)), [0, 1, 2, 3, 4, 5, 19078479]);
+assert.equal(tilesAround({ lat: 0.001, lon: 0.001 }, 0.001, 14).length, 1);
+// One layer holding one point in the middle of the world, with the field a = "b".
+const layer = [0x12, 13, 0x12, 2, 0, 0, 0x18, 1, 0x22, 5, 9, 0x80, 0x20, 0x80, 0x20, 0x1a, 1, 0x61, 0x22, 3, 0x0a, 1, 0x62];
+const [middle] = decodeTile(new Uint8Array([0x1a, layer.length, ...layer]), 0, 0, 0);
+assert.deepEqual([middle.lat, middle.lon, middle.get("a"), middle.get("c")], [0, 0, "b", undefined]);
 
 const page = {
   url: "http://pokebar.com/", title: "Hai Poké | Columbus", metadata: { "og:image": "/team.jpg" },

@@ -8,12 +8,13 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍔</text></svg>">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fontdiner+Swanky&family=Yellowtail&display=swap">
-  <link rel="stylesheet" href="retro.css?v=6">
+  <link rel="stylesheet" href="retro.css?v=10">
 </head>
 <body class="swipe-page">
   <header>
     <nav class="bar">
       <a class="button small" href="index.html">Home</a>
+      <button id="filter-button" class="button small" aria-expanded="false" aria-controls="filter" hidden>Filter</button>
       <a class="button small red" href="#likes" id="likes-link" hidden></a>
     </nav>
     <h1><span>Restaurant Selector</span></h1>
@@ -22,7 +23,23 @@
   <main>
     <section id="message" class="card message">
       <p id="message-text" role="status">Find places to eat near you. Swipe right on the ones you like and left on the rest.</p>
-      <button id="find" class="button">Use my location</button>
+      <div id="start">
+        <button id="find" class="button">Use my location</button>
+        <form id="zip-form">
+          <label for="zip">Or enter a ZIP code</label>
+          <input id="zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" title="5 numbers, like 43215" required>
+          <button class="button small red">Go</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="filter" class="card message" hidden>
+      <fieldset>
+        <legend>Which food types?</legend>
+        <div id="filter-types"></div>
+      </fieldset>
+      <button id="filter-done" class="button red"></button>
+      <button id="filter-all" class="button small"></button>
     </section>
 
     <section id="swiper" aria-label="Restaurants near you" hidden>
@@ -59,12 +76,13 @@
   </template>
 
   <footer>
-    <p>Your approximate location is sent to OpenStreetMap's search to find places nearby. It isn't saved by this site.</p>
-    <p>Photos come from each restaurant's own website, found with <a href="https://jina.ai/reader/">Jina Reader</a>, or from Wikimedia Commons.</p>
-    <p>Restaurant data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+    <p>To find places, this page downloads the part of the map around you from Overture Maps. In big cities it sends your approximate location to OpenStreetMap's search instead. Your location isn't saved by this site. A ZIP code is looked up with <a href="https://www.zippopotam.us/">Zippopotam.us</a>.</p>
+    <p>Photos come from each restaurant's own website, found with <a href="https://jina.ai/reader/">Jina Reader</a>, or from Wikimedia Commons. A photo marked "Example photo" shows the type of food, not that restaurant.</p>
+    <p>Restaurant data from <a href="https://overturemaps.org/">Overture Maps Foundation</a> and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
   </footer>
 
-  <script src="logic.js?v=4"></script>
-  <script src="restaurants.js?v=2"></script>
+  <script src="logic.js?v=13"></script>
+  <script src="overture.js?v=1"></script>
+  <script src="restaurants.js?v=8"></script>
 </body>
 </html>
