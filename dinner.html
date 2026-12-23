@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b1229">
   <title>Dinner Schedule</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍲</text></svg>">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
   <!-- Clay shading for the title letters: light top-left edge, dark bottom-right edge, drop shadow. -->
@@ -15,7 +15,7 @@
       <feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="soft"/>
       <feOffset in="soft" dx="-4" dy="-5" result="up"/>
       <feComposite in="SourceAlpha" in2="up" operator="out" result="darkEdge"/>
-      <feFlood flood-color="#04403f" flood-opacity=".7"/>
+      <feFlood flood-color="#1d4f8f" flood-opacity=".7"/>
       <feComposite in2="darkEdge" operator="in" result="dark"/>
       <feOffset in="soft" dx="3.5" dy="4" result="down"/>
       <feComposite in="SourceAlpha" in2="down" operator="out" result="lightEdge"/>

@@ -31,6 +31,7 @@ h1, h2, p { margin: 0; }
 /* Lava lamp blobs: each has a soft edge and a hint of a rim, over a slanted pastel fade. */
 html:has(.home) {
   background:
+    url("images/collage.webp?v=1") 50% 0 / clamp(330px, 38vw, 560px),
     linear-gradient(rgb(247 245 252 / .58) 0 0), /* Softens everything below. Raise the last number for paler. */
     radial-gradient(ellipse 46vmax 34vmax at 96% 4%, #ffd34e 0 38%, #ffb35c 52%, transparent 74%),
     radial-gradient(ellipse 30vmax 38vmax at -4% 34%, #ff7fb6 0 34%, #ffa3c4 52%, transparent 76%),
@@ -41,7 +42,7 @@ html:has(.home) {
     #dff2f9 no-repeat;
 }
 .home {
-  --lit: rgb(255 255 255 / .75);
+  --lit: rgb(255 255 255 / .35);
   --dim: rgb(74 48 130 / .38);
   display: flex;
   flex-direction: column;
@@ -53,7 +54,8 @@ html:has(.home) {
   color: #2a2f63;
   font: 600 1rem/1.1 Outfit, ui-rounded, "Segoe UI", system-ui, sans-serif;
 }
-.home h1 { font-size: clamp(2.4rem, 12.5vw, 4.2rem); font-weight: 600; line-height: 1; letter-spacing: -.02em; text-align: center; }
+/* A paper label, so the title stays readable over the collage. */
+.home h1 { align-self: center; padding: .28em .55em .34em; border-radius: 28px; background: #fffdf8; box-shadow: 4px 7px 18px var(--dim); font-size: clamp(2.2rem, 11vw, 4.2rem); font-weight: 600; line-height: 1; letter-spacing: -.02em; text-align: center; }
 .home nav { display: grid; gap: clamp(24px, 4vh, 36px); }
 .home a {
   position: relative;
